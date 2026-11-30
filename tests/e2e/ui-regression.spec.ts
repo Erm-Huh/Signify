@@ -95,6 +95,12 @@ test('@hello Translate: sign → top-3 → sentence → corrections → speak �
   await expect(history).toContainText('I’m here to check in');
   await expect(history).toContainText('I have an appointment at noon.');
 
+  // Smart sentence (from JOA-UI): ASL-order words get a natural English suggestion; Say this speaks it.
+  await compose.fill('where potty');
+  await expect(page.getByText('Where’s the bathroom?')).toBeVisible();
+  await page.getByRole('button', { name: 'Say this' }).click();
+  await expect.poll(() => ev<string[]>(page, 'window.__spoken')).toContain('Where’s the bathroom?');
+
   // Fix name.
   await page.getByRole('button', { name: 'Fix name' }).click();
   await page.getByLabel('Their name').fill('Dr. Patel');

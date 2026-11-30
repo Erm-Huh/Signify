@@ -18,6 +18,7 @@ import { AlphabetStream, type AlphabetModel, type AlphabetResult } from '../alph
 import type { Image3 } from '../alphabet/cv-raster';
 import * as spacing from './smart-spacing';
 import { TextBuffer } from './text-buffer';
+import { lookalikeBlocked } from './lookalike';
 import {
   DEFAULT_ROUTER_CONFIG, autoCommit, decide, manualOverride, nextMode,
   type Kind, type ManualResult, type Mode, type ModelView, type RouterConfig, type RouterDecision,
@@ -81,6 +82,7 @@ export class RecognitionEngine {
   private cmds: string[] = [];
   private pending: Commit[] = [];
   private lastHandT = -Infinity;
+  private lastAutoWord: [string, number] | null = null; // for the look-alike guard
   private frameTimes: number[] = [];
   private frameSize: [number, number] = [0, 0];
   private tSkel = 0;
@@ -321,7 +323,9 @@ export class RecognitionEngine {
     for (const ev of events) {
       if (!ev) continue;
       const [kind, label] = ev;
+      if (kind === 'WORD' && lookalikeBlocked(this.lastAutoWord, label, now)) continue; // ws_bridge look-alike guard
       const added = kind === 'WORD' ? this.addWord(label, now) : this.text.addLetter(label, now);
+      if (added && kind === 'WORD') this.lastAutoWord = [label, now];
       if (added) commits.push({ kind, label });
     }
 
