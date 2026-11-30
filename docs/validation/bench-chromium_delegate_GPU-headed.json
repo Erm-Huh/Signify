@@ -1,0 +1,85 @@
+{
+ "query": "?delegate=GPU",
+ "browserName": "chromium",
+ "headed": true,
+ "readyMs": 1496,
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "page_heap_mb": 6,
+ "hello": {
+  "type": "hello",
+  "ep": "wasm",
+  "epNote": "",
+  "letters": false,
+  "modes": [
+   "WORD"
+  ],
+  "load": {
+   "runtime_ms": 16,
+   "word_fetch_ms": 383,
+   "word_session_ms": 309,
+   "total_ms": 708
+  },
+  "graphs": [
+   {
+    "type": "ready",
+    "kind": "holistic",
+    "delegate": "GPU",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "loadMs": 1092.8000001907349
+   }
+  ],
+  "tts": null,
+  "engine": "browser",
+  "camera_ms": 160
+ },
+ "metrics": {
+  "engine": "browser",
+  "ep": "wasm",
+  "load_ms": {
+   "runtime_ms": 16,
+   "word_fetch_ms": 383,
+   "word_session_ms": 309,
+   "total_ms": 708
+  },
+  "holistic_fps": 14.4,
+  "hand_fps": 0,
+  "holistic_ms": {
+   "p50": 48,
+   "p95": 61.2,
+   "n": 120
+  },
+  "hand_ms": {
+   "p50": null,
+   "p95": null,
+   "n": 0
+  },
+  "word_infer_ms": {
+   "p50": 4.4,
+   "p95": 10.4,
+   "n": 55
+  },
+  "word_lag_ms": {
+   "p50": 110,
+   "p95": 150,
+   "n": 55
+  },
+  "word_windows": 56,
+  "word_skipped_busy": 0,
+  "letter_ms": {
+   "p50": null,
+   "p95": null,
+   "n": 0
+  },
+  "hand_dropped": 0,
+  "heap_mb": null,
+  "camera": {
+   "width": 640,
+   "height": 480,
+   "open_ms": 160,
+   "dropped": {
+    "holistic": 467
+   }
+  }
+ },
+ "text": "HELLO"
+}

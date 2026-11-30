@@ -23,6 +23,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 @media (prefers-reduced-motion:reduce){.eq span{animation:none}}
 </style>
 <script src="assets/view.js"></script>
+<script type="module" src="./src/engine/index.ts"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -91,11 +92,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 
 <section style="background: #ffffff; border: 1px solid #ece6f2; border-radius: 20px; box-shadow: 0 1px 2px rgba(47,47,47,.04), 0 8px 24px rgba(125,91,166,.06); padding: 24px; display: flex; flex-direction: column; gap: 8px">
 <h2 style="margin: 0; font-size: 20px">Frontend ↔ model contract</h2>
-<p style="margin: 0; color: #444">The local app streams this to the page about 30 times a second over a WebSocket, alongside the camera frames.</p>
+<p style="margin: 0; color: #444">The recognition engine publishes this about 20 times a second. In the browser it comes from a Web Worker on this device; with a laptop bridge it arrives over a WebSocket. Same messages either way.</p>
 <pre style="margin: 0; padding: 16px; background: #7d5ba6; color: #ffffff; border-radius: 14px; overflow-x: auto; font-size: 14px">{ "type": "state", "mode": "auto", "kind": "word", "label": "PAIN",
   "stable": true, "word": { "label": "PAIN", "confidence": 0.91 },
   "letter": { ... }, "text": "MY HEAD PAIN", "paused": false }</pre>
-<span style="font-size: 13px; color: #555">Field names from the bridge in Blake_frontend/server/ws_bridge.py.</span>
+<span style="font-size: 13px; color: #555">Field names from Blake_frontend/server/ws_bridge.py; the in-browser engine (joa_frontend/src/engine) sends the same ones.</span>
 </section>
 <section style="background: #ffffff; border: 1px solid #ece6f2; border-radius: 20px; box-shadow: 0 1px 2px rgba(47,47,47,.04), 0 8px 24px rgba(125,91,166,.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 20px">Architecture</h2>
@@ -106,13 +107,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 <span style="padding: 14px 16px; border: 1px solid #ece6f2; border-radius: 12px; background: #f6f2fb">Sentence + smart spacing</span><span aria-hidden="true">→</span>
 <span style="padding: 14px 16px; border: 1px solid #ece6f2; border-radius: 12px; background: #f6f2fb">Captions + natural voice</span>
 </div>
-<span style="font-size: 13px; color: #555">Today it all runs locally on one laptop. The only thing sent out is the text being spoken, which goes to ElevenLabs for the voice. As Signify grows, recognition moves to cloud processing so any tablet or phone can use it with no laptop.</span>
+<span style="font-size: 13px; color: #555">Recognition runs entirely in your browser, on your own device: no laptop, server or account needed, and the video is never uploaded. Speech uses your browser's own voice. The optional laptop bridge (Settings) can add an ElevenLabs voice; only then is the text being spoken sent out.</span>
 </section>
 
 <section style="background: #ffffff; border: 1px solid #ece6f2; border-radius: 20px; box-shadow: 0 1px 2px rgba(47,47,47,.04), 0 8px 24px rgba(125,91,166,.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div><h2 style="margin: 0; font-size: 20px">Under the hood, live</h2>
-<p style="margin: 4px 0 0; color: #444; max-width: 760px">The raw engineering view of the same webcam feed: the 21 hand landmarks MediaPipe tracks, the skeleton image the letter model classifies, both models' scores against their confidence bars, the router's decision, and every message the backend sends. It needs the Signify bridge running on this laptop.</p></div>
+<p style="margin: 4px 0 0; color: #444; max-width: 760px">The raw engineering view of the same webcam feed: the 21 hand landmarks MediaPipe tracks, the skeleton image the letter model classifies, both models' scores against their confidence bars, the router's decision, and every message the backend sends. It runs on this device once you start the camera (nothing is uploaded), or reads a Signify laptop bridge if you chose one on the Translate page.</p></div>
 </div>
 <signify-hood></signify-hood>
 </section>
@@ -142,7 +143,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 </section>
 
 <section style="background: #ffffff; border: 1px solid #ece6f2; border-radius: 20px; box-shadow: 0 1px 2px rgba(47,47,47,.04), 0 8px 24px rgba(125,91,166,.06); padding: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
-<div><h2 style="margin: 0; font-size: 20px">Privacy</h2><p style="margin: 4px 0 0; color: #444">Video never leaves the laptop, and nothing is recorded or stored. Only text you choose to have spoken is sent to ElevenLabs to make the voice. One tap pauses the camera for privacy.</p></div>
+<div><h2 style="margin: 0; font-size: 20px">Privacy</h2><p style="margin: 4px 0 0; color: #444">Video never leaves your device, and nothing is recorded or stored. With the optional laptop bridge, only text you choose to have spoken is sent to ElevenLabs to make the voice. One tap pauses the camera for privacy.</p></div>
 <a href="https://github.com/Erm-Huh/Signify" style="min-height: 48px; padding: 0 24px; border-radius: 14px; border: 1px solid #7d5ba6; background: #ffffff; color: #2f2f2f; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none">Read the code</a>
 </section>
 </main>
@@ -172,9 +173,9 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const steps = [
-      ['Capture', 'The Signify app on the laptop reads the webcam frame by frame and streams it to the page, so you see exactly what the model sees.', ['OpenCV', 'WebSockets']],
+      ['Capture', 'Your browser reads the webcam frame by frame, right on this device: no install, and no video is uploaded. (A Python laptop bridge can do the same job.)', ['getUserMedia', 'Web Workers']],
       ['Detect hands', 'Hand and body landmarks are tracked to describe each sign’s handshape, position and motion.', ['MediaPipe']],
-      ['Recognize', 'Two models run side by side: a word model for 250 signs and a letter model for A to Z fingerspelling. Nothing is shown until a model is confident.', ['Transformer on landmarks (ONNX Runtime)', 'asl-signs dataset', 'Letter classifier']],
+      ['Recognize', 'Two models run side by side: a word model for 250 signs and a letter model for A to Z fingerspelling. Nothing is shown until a model is confident.', ['Transformer on landmarks (ONNX Runtime Web)', 'asl-signs dataset', 'Letter classifier']],
       ['Build the sentence', 'Signs and letters go into an editable sentence. Smart spacing splits fingerspelled letters into words, and lowering your hand ends a word. Turning ASL grammar into natural English is next on our roadmap.', ['Smart spacing', 'Editable text']],
       ['Speak', 'The sentence is shown in large type and read aloud in a natural voice. Staff reply by typing or speaking, and Signify picks up who is talking (doctor, nurse) from what they say.', ['ElevenLabs', 'Web Speech API']]
     ];
@@ -182,7 +183,7 @@ class Component extends DCLogic {
       ['Challenges we ran into', 'Letters that share a handshape (M, N, S, T) getting confused, predictions flickering frame to frame, and keeping everything real time. Confidence gates fixed the flicker: nothing shows until the model is sure.'],
       ['Accomplishments we’re proud of', 'Words and fingerspelling running live together, a natural voice, two-way conversation that knows when the doctor or nurse is talking, and a one-tap camera privacy pause.'],
       ['What we learned', 'ASL is its own language with its own grammar, not word-for-word English. And an honest test on signers the model never saw matters more than a big number.'],
-      ['What’s next', 'Cloud processing so any tablet or phone works with no laptop, more signs, continuous sentences with ASL grammar, and a mobile app.']
+      ['What’s next', 'Faster recognition on phones and tablets (it already runs in the browser with no laptop), more signs, continuous sentences with ASL grammar, and a mobile app.']
     ];
     const card = (a) => 'text-align: left; min-height: 88px; padding: 16px; border-radius: 16px; ' + (a ? 'background: #7d5ba6; color: #ffffff; border: 1px solid #7d5ba6;' : 'background: #ffffff; color: #2f2f2f; border: 1px solid #8a7f99;');
     return {
@@ -195,7 +196,7 @@ class Component extends DCLogic {
       toggleAuto: () => this.setState({ auto: !s.auto, t: 0 }),
       stepTitle: steps[s.step][0], stepBody: steps[s.step][1],
       stepTech: steps[s.step][2].map((n) => ({ name: n })),
-      stack: ['HTML / CSS / JS', 'Python', 'MediaPipe', 'ONNX Runtime', 'OpenCV', 'WebSockets', 'ElevenLabs', 'Web Speech API', 'asl-signs dataset', 'GitHub Pages'].map((n) => ({ name: n })),
+      stack: ['HTML / CSS / JS', 'TypeScript', 'MediaPipe', 'ONNX Runtime Web', 'Web Workers', 'Python', 'OpenCV', 'WebSockets', 'ElevenLabs', 'Web Speech API', 'asl-signs dataset', 'GitHub Pages'].map((n) => ({ name: n })),
       story: story.map((d, i) => ({ title: d[0], body: d[1], open: s.open === i, sign: s.open === i ? '−' : '+', pick: () => this.setState({ open: s.open === i ? -1 : i }) }))
     };
   }
@@ -209,10 +210,13 @@ window.Component = Component;
 function signifyHood(host, root) {
   const $ = (id) => root.getElementById(id);
   const params = new URLSearchParams(location.search);
-  let url = params.get('ws');
-  if (!url) { try { url = localStorage.getItem('signify.ws'); } catch (e) {} }
+  let url = params.get('ws'), engine = null;
+  try { engine = localStorage.getItem('signify.engine'); if (!url) url = localStorage.getItem('signify.ws'); } catch (e) {}
   url = url || 'ws://localhost:8765';
-  $('url').textContent = url;
+  // On-device engine (default) unless ?ws=... or the Translate page's Settings chose a laptop bridge.
+  const local = !params.get('ws') && engine !== 'bridge';
+  let video = null;
+  $('url').textContent = local ? 'on this device' : url;
 
   const HAND = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
   const cam = $('cam'), ctx = cam.getContext('2d');
@@ -244,9 +248,16 @@ function signifyHood(host, root) {
   function draw() {
     if (!host.isConnected) return;
     requestAnimationFrame(draw);
-    if (!frameImg) return;
-    if (cam.width !== frameImg.width || cam.height !== frameImg.height) { cam.width = frameImg.width; cam.height = frameImg.height; }
-    ctx.drawImage(frameImg, 0, 0);
+    if (local && video && video.srcObject && video.videoWidth && !paused) {
+      // the live camera, mirrored like the bridge's preview, so the letter landmarks line up
+      if (cam.width !== video.videoWidth || cam.height !== video.videoHeight) { cam.width = video.videoWidth; cam.height = video.videoHeight; }
+      ctx.setTransform(-1, 0, 0, 1, cam.width, 0); ctx.drawImage(video, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      frameImg = frameImg || video;
+    } else if (!frameImg || frameImg === video) return;
+    else {
+      if (cam.width !== frameImg.width || cam.height !== frameImg.height) { cam.width = frameImg.width; cam.height = frameImg.height; }
+      ctx.drawImage(frameImg, 0, 0);
+    }
     const L = last && last.debug && last.debug.letter;
     const pts = L && L.points;
     if (pts && pts.length === 21 && !paused) {
@@ -299,6 +310,7 @@ function signifyHood(host, root) {
         ['J/Z motion → ' + (L.motion_override || '–'), !!L.motion_override, true], ['infer ' + L.infer_ms + ' ms', false]]);
     }
     if (d.skeleton) $('skel').src = 'data:image/jpeg;base64,' + d.skeleton;
+    else if (d.skeleton_url) $('skel').src = d.skeleton_url;   // on-device engine: PNG of the 96x96 input
     if (W) {
       bars($('wordBars'), W.top || [], 0.29, 'var(--word)', 5);
       flags($('wordFlags'), [['state: ' + W.state, W.state === 'sign'], ['stable', W.stable], ['recent: ' + ((W.recent || []).join(' ') || '–'), false]]);
@@ -313,12 +325,38 @@ function signifyHood(host, root) {
       lastRaw = now;
       const copy = JSON.parse(JSON.stringify(s));
       if (copy.debug && copy.debug.skeleton) copy.debug.skeleton = '<jpeg base64, ' + copy.debug.skeleton.length + ' chars>';
+      if (copy.debug && copy.debug.skeleton_url) copy.debug.skeleton_url = '<png data URL, ' + copy.debug.skeleton_url.length + ' chars>';
       if (copy.debug && copy.debug.letter && copy.debug.letter.points) copy.debug.letter.points = '[21 × [x, y]] ' + JSON.stringify(copy.debug.letter.points.slice(0, 2)) + ' …';
       $('raw').textContent = JSON.stringify(copy, null, 2);
     }
   }
 
+  function connectLocal() {
+    const E = window.SignifyEngine;
+    if (!E) { window.addEventListener('signify-engine-ready', connectLocal, { once: true }); return; }
+    const why = E.unsupportedReason();
+    if (why) { $('conn').textContent = 'unavailable'; $('camMsg').innerHTML = '<div>' + esc(why) + '</div>'; return; }
+    $('conn').textContent = 'starting'; $('dot').classList.remove('on');
+    $('camMsg').innerHTML = '<div>Loading the sign models and starting the camera on this device…</div><div>Allow the camera when your browser asks. Nothing is uploaded.</div>';
+    video = document.createElement('video');
+    ws = E.createLocalBridge({ video: video });
+    ws.onopen = () => { $('conn').textContent = 'running on this device'; $('dot').classList.add('on'); send({ type: 'debug', on: true }); log('on-device engine started'); };
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'state') onState(m);
+      else if (m.type === 'loading') $('camMsg').innerHTML = '<div>' + esc(m.detail) + '</div>';
+      else if (m.type === 'hello') log('ready · ' + esc(m.ep) + (m.load ? ' · models ' + m.load.total_ms + ' ms' : '') + (m.graphs ? ' · MediaPipe ' + m.graphs.map((g) => g.kind + ' ' + g.delegate).join(', ') : ''));
+      else if (m.type === 'error') { $('camMsg').hidden = false; $('camMsg').innerHTML = '<div>' + esc(m.error) + '</div>'; log('<b>error</b> ' + esc(m.error)); }
+    };
+  }
   function connect() {
+    if (local) {
+      // the camera starts only on request on this page
+      $('conn').textContent = 'camera off'; 
+      $('camMsg').innerHTML = '<div>The live view runs entirely on this device. Nothing is uploaded.</div><button id="bStart" style="margin-top:6px">start camera</button>';
+      $('bStart').onclick = () => connectLocal();
+      return;
+    }
     $('conn').textContent = 'connecting'; $('dot').classList.remove('on');
     try { ws = new WebSocket(url); } catch (e) { setTimeout(connect, 2000); return; }
     ws.binaryType = 'blob';

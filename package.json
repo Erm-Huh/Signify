@@ -1,0 +1,30 @@
+{
+  "name": "signify-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/prepare-assets.mjs",
+    "assets:letters": "VITE_ENABLE_LETTERS=1 node scripts/prepare-assets.mjs",
+    "dev": "npm run assets && vite",
+    "dev:letters": "npm run assets:letters && VITE_ENABLE_LETTERS=1 vite",
+    "build": "npm run assets && tsc -p tsconfig.json && vite build",
+    "build:letters": "npm run assets:letters && tsc -p tsconfig.json && VITE_ENABLE_LETTERS=1 vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "fixtures:python": "cd water_backend && .venv/bin/python scripts/export_reference_fixtures.py",
+    "bench": "BENCH=1 playwright test --project=chromium-hello tests/e2e/bench.spec.ts"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.3",
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

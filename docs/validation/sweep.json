@@ -1,0 +1,252 @@
+[
+ {
+  "minHandConfidence": 0.5,
+  "clip": "hello",
+  "left": {
+   "agreement": 0.986,
+   "only_browser": 1,
+   "only_python": 0
+  },
+  "right": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "emitted": [
+   "hello"
+  ],
+  "python": [
+   "hello"
+  ]
+ },
+ {
+  "minHandConfidence": 0.5,
+  "clip": "thank_you",
+  "left": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "right": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "emitted": [
+   "thank you"
+  ],
+  "python": [
+   "thank you"
+  ]
+ },
+ {
+  "minHandConfidence": 0.5,
+  "clip": "movie_200pm",
+  "left": {
+   "agreement": 0.849,
+   "only_browser": 39,
+   "only_python": 2
+  },
+  "right": {
+   "agreement": 0.879,
+   "only_browser": 7,
+   "only_python": 26
+  },
+  "emitted": [
+   "thank you",
+   "bad",
+   "please"
+  ],
+  "python": [
+   "thank you",
+   "please"
+  ]
+ },
+ {
+  "minHandConfidence": 0.5,
+  "clip": "movie_201pm",
+  "left": {
+   "agreement": 0.914,
+   "only_browser": 6,
+   "only_python": 4
+  },
+  "right": {
+   "agreement": 0.905,
+   "only_browser": 6,
+   "only_python": 5
+  },
+  "emitted": [
+   "bad",
+   "thank you"
+  ],
+  "python": [
+   "thank you"
+  ]
+ },
+ {
+  "minHandConfidence": 0.7,
+  "clip": "hello",
+  "left": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "right": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "emitted": [
+   "hello"
+  ],
+  "python": [
+   "hello"
+  ]
+ },
+ {
+  "minHandConfidence": 0.7,
+  "clip": "thank_you",
+  "left": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "right": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "emitted": [
+   "thank you"
+  ],
+  "python": [
+   "thank you"
+  ]
+ },
+ {
+  "minHandConfidence": 0.7,
+  "clip": "movie_200pm",
+  "left": {
+   "agreement": 0.879,
+   "only_browser": 29,
+   "only_python": 4
+  },
+  "right": {
+   "agreement": 0.857,
+   "only_browser": 4,
+   "only_python": 35
+  },
+  "emitted": [
+   "bad",
+   "please"
+  ],
+  "python": [
+   "thank you",
+   "please"
+  ]
+ },
+ {
+  "minHandConfidence": 0.7,
+  "clip": "movie_201pm",
+  "left": {
+   "agreement": 0.914,
+   "only_browser": 4,
+   "only_python": 6
+  },
+  "right": {
+   "agreement": 0.888,
+   "only_browser": 6,
+   "only_python": 7
+  },
+  "emitted": [
+   "bad",
+   "thank you"
+  ],
+  "python": [
+   "thank you"
+  ]
+ },
+ {
+  "minHandConfidence": 0.85,
+  "clip": "hello",
+  "left": {
+   "agreement": 0.986,
+   "only_browser": 0,
+   "only_python": 1
+  },
+  "right": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "emitted": [
+   "hello"
+  ],
+  "python": [
+   "hello"
+  ]
+ },
+ {
+  "minHandConfidence": 0.85,
+  "clip": "thank_you",
+  "left": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "right": {
+   "agreement": 1,
+   "only_browser": 0,
+   "only_python": 0
+  },
+  "emitted": [
+   "thank you"
+  ],
+  "python": [
+   "thank you"
+  ]
+ },
+ {
+  "minHandConfidence": 0.85,
+  "clip": "movie_200pm",
+  "left": {
+   "agreement": 0.908,
+   "only_browser": 19,
+   "only_python": 6
+  },
+  "right": {
+   "agreement": 0.827,
+   "only_browser": 2,
+   "only_python": 45
+  },
+  "emitted": [
+   "bad",
+   "please"
+  ],
+  "python": [
+   "thank you",
+   "please"
+  ]
+ },
+ {
+  "minHandConfidence": 0.85,
+  "clip": "movie_201pm",
+  "left": {
+   "agreement": 0.931,
+   "only_browser": 1,
+   "only_python": 7
+  },
+  "right": {
+   "agreement": 0.871,
+   "only_browser": 3,
+   "only_python": 12
+  },
+  "emitted": [
+   "bad",
+   "thank you"
+  ],
+  "python": [
+   "thank you"
+  ]
+ }
+]

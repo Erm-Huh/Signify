@@ -1,0 +1,39 @@
+# Checks for every pull request: Python reference, browser-port parity, build guard, browser e2e.
+name: ci
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Python reference env (water_backend/.venv, same path as local)
+        run: |
+          python -m pip install uv==0.9.5
+          uv venv --python 3.11 water_backend/.venv
+          uv pip install --python water_backend/.venv/bin/python -r water_backend/requirements.txt imageio-ffmpeg
+      - name: Python reference tests (unchanged backend)
+        working-directory: water_backend
+        run: .venv/bin/python -m pytest -q
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Parity + unit tests (Vitest, onnxruntime-web WASM)
+        run: npm test
+      - name: Public build (letters off) + guard
+        run: npm run build && node scripts/check-dist.mjs
+      - name: Browser end-to-end (fake camera from the example clips)
+        run: |
+          npx playwright install --with-deps chromium webkit
+          tests/e2e/make-fake-cameras.sh
+          npx playwright test --project=chromium-hello --project=chromium-movie --project=webkit tests/e2e/translate.spec.ts tests/e2e/ui-regression.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-results, path: test-results, retention-days: 7 }

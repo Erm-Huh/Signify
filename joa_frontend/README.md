@@ -13,21 +13,39 @@ Plain HTML/CSS/JS, no build step. Fonts come from Google Fonts (DM Sans). GitHub
 
 Each page has a `<template id="view">` with the design's markup and a `class Component` with its state and behavior.
 
-## How the Translate page gets signs (hybrid: the website + the laptop)
+## How the Translate page gets signs
 
-The website itself never touches the camera. Blake's bridge (`Blake_frontend/server/ws_bridge.py`) runs on the
-laptop, owns the webcam, runs the word + letter models from `water_backend/` and decides what gets added to the
-sentence. The Translate page connects to it over a WebSocket and shows its camera preview, the live sign and the
-sentence, and sends commands back (capture, confirm, mode, word/letter pick, undo, clear).
+**On this device (default).** The page itself runs the camera, MediaPipe and both ONNX models, in Web
+Workers, with no install. Nothing is uploaded. `src/engine/` is a TypeScript port of `water_backend`: same
+features, thresholds, smoothing, router, commit rules and text buffer, checked against the Python code with
+shared fixtures. The engine sends the page the same messages the laptop bridge does, so the UI is the same.
+Details, parity results, measurements and known differences: [docs/BROWSER_MIGRATION.md](../docs/BROWSER_MIGRATION.md).
 
 ```
-webcam -> ws_bridge.py (laptop) --ws://localhost:8765--> visit.html (localhost or GitHub Pages)
+webcam -> getUserMedia -> vision workers (MediaPipe) -> recognition worker (ONNX Runtime Web) -> visit.html
 ```
 
-The page works the same whether it is opened from `localhost` or from GitHub Pages: it always connects to the
-bridge address in **Settings** (default `ws://localhost:8765`).
+The public build ships the **word model only** (250 signs). The A–Z letter model stays off until its
+training-data licence is reviewed (`VITE_ENABLE_LETTERS=1` turns it on for local builds, see below).
 
-## Run the demo on the laptop
+**On a laptop bridge (optional, Settings → "Recognition runs: On a laptop bridge").** Blake's Python
+bridge (`Blake_frontend/server/ws_bridge.py`) owns the webcam, runs `water_backend` and streams its
+preview and state over `ws://localhost:8765`. This is also the only way to use ElevenLabs voices, because
+the key has to stay on the laptop.
+
+### Build and run the website
+
+```bash
+npm ci
+npm run dev            # http://localhost:5173/Signify/joa_frontend/visit.html (word model only)
+npm run dev:letters    # same, with the letter model (local use only)
+npm run build          # dist/joa_frontend, the public build; then: node scripts/check-dist.mjs
+npm test               # parity + unit tests
+```
+
+`?ep=webgpu` and `?delegate=CPU` override the accelerator for troubleshooting.
+
+## Run the laptop bridge (optional)
 
 One-time setup (Python 3.11 is required by MediaPipe 0.10.21; `uv` downloads it):
 
@@ -46,11 +64,12 @@ cd water_backend
 #   no camera? replay a clip:  ... ws_bridge.py --source examples/hello.mp4
 
 # terminal 2: the website (or just open the GitHub Pages URL)
-cd joa_frontend
-python -m http.server 5173
+npm run dev            # from the repo root
 ```
 
-Open http://localhost:5173/visit.html. The badge above the camera should say **Sign bridge connected**.
+Open http://localhost:5173/Signify/joa_frontend/visit.html, then **Settings → Recognition runs: On a laptop
+bridge → Save**. The badge above the camera should say **Sign bridge connected**. (The choice is remembered
+in this browser; switch back to "On this device" the same way.)
 
 - **GitHub Pages + laptop:** open the Pages URL on the laptop that runs the bridge. Chrome may ask to allow
   access to devices on your local network the first time; allow it.
