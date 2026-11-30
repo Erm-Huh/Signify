@@ -1,5 +1,5 @@
 /**
- * Entry point for the classic page scripts (visit.html, how.html):
+ * Entry point for the classic page scripts (translate/index.html, how/index.html):
  *   const sock = window.SignifyEngine.createLocalBridge({ video })   // instead of new WebSocket(url)
  */
 import { LocalBridge, type LocalBridgeOptions } from './local-bridge';

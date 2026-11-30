@@ -20,7 +20,7 @@ const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirect
 
 if (!existsSync(DIST)) { console.error('dist/ not found: run npm run build first'); process.exit(1); }
 const files = walk(DIST);
-const gen = join(DIST, 'joa_frontend/generated');
+const gen = join(DIST, 'generated');
 for (const [shipped, source] of [['models/model.onnx', 'model.onnx'], ['models/model-meta.json', 'model-meta.json'], ['models/labels.json', 'labels.json'],
   ['models/alphabet/asl_cnn_model.onnx', 'alphabet/asl_cnn_model.onnx'], ['models/alphabet/class_names.txt', 'alphabet/class_names.txt']]) {
   const p = join(gen, shipped);
@@ -34,6 +34,14 @@ if (clips.length) fail.push(`validation-only files shipped: ${clips.map((f) => r
 for (const f of files.filter((x) => /\.(js|mjs|html|json|css|md)$/.test(x))) {
   const t = readFileSync(f, 'utf8');
   if (/ELEVENLABS_API_KEY\s*=\s*\S|xi-api-key["']?\s*:\s*["'][A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{20,}|sk_[a-f0-9]{40,}/.test(t)) fail.push(`possible API key in ${relative(DIST, f)}`);
+}
+// Pages are served from the domain root (usesignify.com): one folder per page, plus redirects from the old URLs.
+for (const page of ['index.html', 'translate/index.html', 'how/index.html', 'why/index.html', 'team/index.html',
+  'joa_frontend/index.html', 'joa_frontend/visit.html', 'joa_frontend/how.html', 'joa_frontend/why.html', 'joa_frontend/team.html']) {
+  if (!existsSync(join(DIST, page))) fail.push(`missing page ${page}`);
+}
+for (const f of files.filter((x) => /\.(js|mjs|html|css)$/.test(x))) {
+  if (readFileSync(f, 'utf8').includes('/Signify/joa_frontend')) fail.push(`old /Signify/joa_frontend path in ${relative(DIST, f)}`);
 }
 const mb = files.reduce((a, f) => a + statSync(f).size, 0) / 1048576;
 if (fail.length) { console.error('check-dist FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }

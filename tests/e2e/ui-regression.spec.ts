@@ -33,24 +33,34 @@ const ev = <T,>(page: Page, f: string) => page.evaluate(f) as Promise<T>;
 test('@hello every page loads and the main navigation links work', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('index.html');
+  await page.goto('/');
   await expect(page.locator('h1')).toContainText('Nobody should have to wait');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  for (const [href, h1] of [['why.html', 'waiting for an interpreter'], ['how.html', 'How it works'], ['team.html', 'The team'], ['index.html', 'Nobody should']] as const) {
+  for (const [href, h1] of [['/why/', 'waiting for an interpreter'], ['/how/', 'How it works'], ['/team/', 'The team'], ['/', 'Nobody should']] as const) {
     await nav.locator(`a[href="${href}"]`).click();
-    await expect(page).toHaveURL(new RegExp(href.replace('.', '\\.') + '$'));
+    await expect(page).toHaveURL((u) => u.pathname === href);
     await expect(page.locator('h1')).toContainText(h1);
   }
-  await nav.locator('a[href="visit.html"]').click();
+  await nav.locator('a[href="/translate/"]').click();
+  await expect(page).toHaveURL((u) => u.pathname === '/translate/');
   await expect(page.getByText('Recognition runs on this device')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('@hello old joa_frontend URLs redirect to the new ones, keeping the query and hash', async ({ page }) => {
+  for (const [from, to] of [['joa_frontend/visit.html?debug=1#x', '/translate/'], ['joa_frontend/how.html', '/how/'], ['joa_frontend/why.html', '/why/'],
+    ['joa_frontend/team.html', '/team/'], ['joa_frontend/index.html', '/'], ['joa_frontend/', '/']] as const) {
+    await page.goto(from);
+    await expect(page).toHaveURL((u) => u.pathname === to);
+    if (from.includes('?')) await expect(page).toHaveURL((u) => u.search === '?debug=1' && u.hash === '#x');
+  }
 });
 
 test('@hello Translate: sign → top-3 → sentence → corrections → speak → history', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await instrument(page);
-  await page.goto('visit.html');
+  await page.goto('translate/');
   await expect(page.getByText('Recognition runs on this device')).toBeVisible();
 
   // Top-3: the engine state carries the word model's ranked guesses (<= 3, sorted, scores 0..1).
@@ -112,7 +122,7 @@ test('@hello Translate: sign → top-3 → sentence → corrections → speak �
 
 test('@hello how.html shows the live top guesses as bars', async ({ page }) => {
   await instrument(page);
-  await page.goto('how.html');
+  await page.goto('how/');
   const hood = page.locator('signify-hood');
   await hood.getByRole('button', { name: 'start camera' }).click();
   await expect.poll(() => ev<number>(page, '(window.__last?.debug?.word?.top || []).length'), { timeout: 120_000 }).toBeGreaterThan(0);

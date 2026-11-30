@@ -7,7 +7,7 @@
  *   step(now) @ 20 Hz: manual capture, router.decide, client commands, auto_commit ->
  *                      TextBuffer (+ smart spacing, auto space), `state` message
  *
- * Messages use exactly the ws_bridge JSON schema, so joa_frontend/visit.html and how.html
+ * Messages use exactly the ws_bridge JSON schema, so joa_frontend/translate/ and how/
  * render them unchanged. All timestamps are seconds on one clock shared with the camera
  * (performance.timeOrigin + performance.now(), see config.ts `nowS`).
  */
