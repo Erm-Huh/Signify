@@ -242,3 +242,23 @@ top of `translate/index.html`'s script). **Fix name** still corrects anything it
 
 - Waiting room "Demo: nurse calls you" and "Request an interpreter".
 - Bracketed placeholders in the copy (`[NAME]`, `[DEVPOST LINK]`, `[CITE]` and similar).
+
+### Contact form (Team page)
+
+GitHub Pages has no server, so the "Get in touch" form posts to [Formspree](https://formspree.io), which
+emails each message on. The settings live in `CONTACT` at the top of the script in `team/index.html`:
+
+- `formspreeId`: the ID after `https://formspree.io/f/`. While it is empty, the form says it isn't connected
+  and Send is disabled, so nobody is told a message was sent when it wasn't.
+- `emailReady`: set to `true` once Cloudflare Email Routing delivers mail for `contact@usesignify.com`; the
+  form then offers that address as a fallback when sending fails.
+
+The page validates both fields and shows the real Formspree result (success only on HTTP 200).
+Spam protection:
+- a hidden honeypot field (`_gotcha`, also checked by Formspree)
+- submits within 3 s of opening the page are held back
+- one message a minute per page
+- Formspree's own spam filtering
+
+The form asks people not to send medical or patient information. `tests/e2e/contact.spec.ts` covers
+all of this against a mocked Formspree endpoint.

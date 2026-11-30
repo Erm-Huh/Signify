@@ -107,21 +107,32 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 <div style="flex: 1 1 340px; background: #ffffff; border: 1px solid #ece6f2; border-radius: 20px; box-shadow: 0 1px 2px rgba(47,47,47,.04), 0 8px 24px rgba(125,91,166,.06); padding: 24px; display: flex; flex-direction: column; gap: 8px">
 <h2 style="margin: 0; font-size: 20px">Thanks to</h2>
 <ul style="margin: 0; padding-left: 20px; color: #444">
-<li>Google’s asl-signs dataset (Kaggle Isolated Sign Language Recognition)</li>
-<li>Open ASL alphabet datasets on Kaggle, and Google MediaPipe</li>
-<li>Online Speakers representing the deaf community</li>
-<li>HackUMass XIV&nbsp;&nbsp;</li>
+<li><a href="https://github.com/shashank11yadav/GestureSign">GestureSign</a> by Shashank Yadav (MIT licence): the 250-sign word model and its landmark features</li>
+<li>Google’s <a href="https://www.kaggle.com/competitions/asl-signs">Isolated Sign Language Recognition</a> dataset (asl-signs, CC BY 4.0), which the word model was trained on</li>
+<li><a href="https://ai.google.dev/edge/mediapipe">Google MediaPipe</a> (Apache 2.0) for hand, body and face tracking, and Microsoft’s <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT) for running the model in your browser</li>
+<li>Nicolás Florentín’s <a href="https://github.com/punpuniacitizen/MediaPipe-ASL-sign-language-recognition">ASL alphabet recognizer</a> (MIT code) and the Kaggle alphabet datasets by Akash Nagaraj, Ayush Thakur and Dan Rasband, used for fingerspelling in our hackathon build (not served on this site)</li>
+<li>OpenCV, whose drawing routines we ported, and the DM Sans typeface (SIL Open Font License)</li>
+<li>Online speakers representing the Deaf community</li>
+<li>HackUMass XIV</li>
 </ul>
+<span style="font-size: 13px; color: #555">Full licences: <a href="https://github.com/Erm-Huh/Signify/blob/main/joa_frontend/THIRD_PARTY_NOTICES.md">third-party notices</a>.</span>
 </div>
-<form onSubmit="{{submit}}" style="flex: 1 1 340px; background: #ffffff; border: 1px solid #ece6f2; border-radius: 20px; box-shadow: 0 1px 2px rgba(47,47,47,.04), 0 8px 24px rgba(125,91,166,.06); padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<form onSubmit="{{submit}}" novalidate style="flex: 1 1 340px; background: #ffffff; border: 1px solid #ece6f2; border-radius: 20px; box-shadow: 0 1px 2px rgba(47,47,47,.04), 0 8px 24px rgba(125,91,166,.06); padding: 24px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 20px">Get in touch</h2>
-<sc-if value="{{sent}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 12px; border: 1px solid #7d5ba6; border-radius: 8px">Thanks! (Wireframe only, nothing was sent.)</p></sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{false}}"><p role="status" style="margin: 0; padding: 12px; border: 1px solid #558564; border-radius: 8px; background: #eaf4ee; color: #2f5a3c">Thanks, your message was sent. We’ll reply to {{sentTo}}.</p>
+<button type="button" onClick="{{again}}" style="min-height: 44px; padding: 0 20px; border-radius: 14px; border: 1px solid #7d5ba6; background: #ffffff; color: #2f2f2f; font-weight: 600; align-self: flex-start">Send another message</button></sc-if>
 <sc-if value="{{notSent}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0; font-size: 13px; color: #555">Please don’t include medical details or any patient information. This form isn’t monitored for urgent requests. In an emergency, call 911.</p>
 <label for="em" style="font-size: 14px; font-weight: 600">Email</label>
-<input id="em" type="email" placeholder="you@example.com" style="min-height: 44px; border: 1px solid #8a7f99; border-radius: 8px; padding: 0 12px; font: inherit">
+<input id="em" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" value="{{email}}" onChange="{{setEmail}}" aria-invalid="{{emailInvalid}}" aria-describedby="em-err" style="min-height: 44px; border: 1px solid #8a7f99; border-radius: 8px; padding: 0 12px; font: inherit">
+<span id="em-err" style="font-size: 13px; color: #8a2a3a">{{emailErr}}</span>
 <label for="msg" style="font-size: 14px; font-weight: 600">Message</label>
-<textarea id="msg" rows="3" placeholder="Feedback, or want to pilot Signify?" style="border: 1px solid #8a7f99; border-radius: 8px; padding: 10px 12px; font: inherit"></textarea>
-<button type="submit" style="min-height: 48px; padding: 0 24px; border-radius: 14px; border: 1px solid #7d5ba6; background: #7d5ba6; color: #ffffff; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; align-self: flex-start">Send</button>
+<textarea id="msg" name="message" rows="3" maxlength="2000" required placeholder="Feedback, or want to pilot Signify?" value="{{message}}" onChange="{{setMessage}}" aria-invalid="{{msgInvalid}}" aria-describedby="msg-err" style="border: 1px solid #8a7f99; border-radius: 8px; padding: 10px 12px; font: inherit"></textarea>
+<span id="msg-err" style="font-size: 13px; color: #8a2a3a">{{msgErr}}</span>
+<div aria-hidden="true" style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden"><label for="hp-site">Leave this field empty</label><input id="hp-site" name="_gotcha" type="text" tabindex="-1" autocomplete="off" value="{{hp}}" onChange="{{setHp}}"></div>
+<p role="alert" style="{{errorStyle}}">{{errorMsg}}</p>
+<button type="submit" disabled="{{cantSend}}" aria-busy="{{busy}}" style="min-height: 48px; padding: 0 24px; border-radius: 14px; border: 1px solid #7d5ba6; background: #7d5ba6; color: #ffffff; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; align-self: flex-start; {{btnExtra}}">{{sendLabel}}</button>
+<span style="font-size: 12px; color: #555">{{deliveryNote}}</span>
 </sc-if>
 </form>
 </section>
@@ -136,15 +147,65 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 </template>
 
 <script>
+// Contact form. Messages go to Formspree (https://formspree.io), which emails them on; GitHub Pages has no server.
+const CONTACT = Object.assign({
+  formspreeId: '',                // the ID after https://formspree.io/f/ ; empty = form not connected yet (Send is disabled)
+  email: 'contact@usesignify.com',
+  emailReady: false,              // true once Cloudflare Email Routing delivers mail sent to that address
+}, window.__signifyContact);       // tests only: point the form at a mocked endpoint
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MSG_MIN = 10, MSG_MAX = 2000;
+const MIN_FILL_MS = 3000;          // bots submit instantly; people take longer than this to write a message
+const RESEND_MS = 60000;           // one message a minute from the same page
+const SEND_TIMEOUT_MS = 20000;
+const fallback = () => (CONTACT.emailReady ? ' You can also email ' + CONTACT.email + '.' : '');
+
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { open: -1, sent: false }; }
+  constructor(props) {
+    super(props);
+    this.state = { open: -1, status: 'idle', email: '', message: '', hp: '', emailErr: '', msgErr: '', errorMsg: '', sentTo: '' };
+    this.shownAt = Date.now();
+    this.lastSentAt = 0;
+  }
+  validate() {
+    const email = this.state.email.trim(), message = this.state.message.trim();
+    const emailErr = !email ? 'Please enter your email address.' : (email.length > 254 || !EMAIL_RE.test(email)) ? 'Please enter a valid email address, like you@example.com.' : '';
+    const msgErr = !message ? 'Please write a message.' : message.length < MSG_MIN ? 'Please write at least ' + MSG_MIN + ' characters.' : message.length > MSG_MAX ? 'Please keep your message under ' + MSG_MAX + ' characters.' : '';
+    return { email, message, emailErr, msgErr };
+  }
+  async send(e) {
+    e.preventDefault();
+    if (this.state.status === 'sending' || !CONTACT.formspreeId) return;
+    const v = this.validate();
+    this.setState({ emailErr: v.emailErr, msgErr: v.msgErr, errorMsg: '' });
+    if (v.emailErr || v.msgErr) { const el = document.getElementById(v.emailErr ? 'em' : 'msg'); if (el) el.focus(); return; }
+    if (this.state.hp) { this.setState({ status: 'sent', sentTo: v.email }); return; } // honeypot filled: a bot; drop it quietly
+    if (Date.now() - this.shownAt < MIN_FILL_MS) { this.setState({ errorMsg: 'That was quick! Please wait a moment and press Send again.' }); return; }
+    if (Date.now() - this.lastSentAt < RESEND_MS) { this.setState({ errorMsg: 'You just sent a message. Please wait a minute before sending another.' }); return; }
+    this.setState({ status: 'sending' });
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), SEND_TIMEOUT_MS);
+    try {
+      const res = await fetch('https://formspree.io/f/' + encodeURIComponent(CONTACT.formspreeId), {
+        method: 'POST', signal: ctrl.signal,
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: v.email, message: v.message, _subject: 'Signify website: new message', _gotcha: this.state.hp }),
+      });
+      if (res.ok) { this.lastSentAt = Date.now(); this.setState({ status: 'sent', sentTo: v.email, email: '', message: '' }); return; }
+      let why = '';
+      try { const data = await res.json(); why = (data.errors || []).map((x) => x.message).filter(Boolean).join(' ') || data.error || ''; } catch (_) {}
+      this.setState({ status: 'error', errorMsg: 'Your message was not sent' + (why ? ': ' + why : ' (error ' + res.status + ').') + fallback() });
+    } catch (err) {
+      const timedOut = err && err.name === 'AbortError';
+      this.setState({ status: 'error', errorMsg: (timedOut ? 'Sending took too long, so your message may not have been sent.' : 'Your message was not sent. Check your internet connection and try again.') + fallback() });
+    } finally { clearTimeout(timer); }
+  }
   renderVals() {
     const s = this.state;
     const road = [
-      ['Now', 'Local MVP', '250 signs + A to Z fingerspelling, live captions, natural voice, two-way chat, all running on one laptop', true],
-      ['Next', 'Cloud processing', 'Recognition moves to the cloud, so any tablet or phone works with no laptop', false],
-      ['Later', 'Full sentences', 'Continuous signing and ASL grammar to English', false],
-      ['Vision', 'Everywhere', 'Mobile app and video-call plug-in, co-designed with Deaf users', false]
+      ['Now', 'Browser-based AI', '250 signs, live captions, two-way communication, and on-device recognition directly in your browser. No installation or dedicated inference server required.', true],
+      ['Next', 'Reliable & Accessible', 'Improve recognition accuracy across users, lighting conditions, and devices. Expand vocabulary, restore fingerspelling after resolving licensing concerns, and enable offline access.', false],
+      ['Later', 'Continuous Signing', 'Recognize continuous ASL sequences and translate ASL grammar into natural English while preserving user intent.', false],
+      ['Vision', 'Accessible Everywhere', 'Expand into mobile apps, healthcare platforms, and video-call integrations, co-designed with the Deaf community.', false]
     ];
     return {
       open1: s.open === 1, btn1: s.open === 1 ? 'Hide what I built' : 'What I built', pick1: () => this.setState({ open: s.open === 1 ? -1 : 1 }),
@@ -152,8 +213,22 @@ class Component extends DCLogic {
       open3: s.open === 3, btn3: s.open === 3 ? 'Hide what I built' : 'What I built', pick3: () => this.setState({ open: s.open === 3 ? -1 : 3 }),
       open4: s.open === 4, btn4: s.open === 4 ? 'Hide what I built' : 'What I built', pick4: () => this.setState({ open: s.open === 4 ? -1 : 4 }),
       roadmap: road.map((r) => ({ when: r[0], title: r[1], body: r[2], style: 'padding: 16px; border-radius: 14px; ' + (r[3] ? 'background: #7d5ba6; color: #ffffff; border: 1px solid #7d5ba6;' : 'background: #ffffff; color: #2f2f2f; border: 1px dashed #558564;') })),
-      sent: s.sent, notSent: !s.sent,
-      submit: (e) => { e.preventDefault(); this.setState({ sent: true }); }
+      sent: s.status === 'sent', notSent: s.status !== 'sent', sentTo: s.sentTo,
+      email: s.email, message: s.message, hp: s.hp,
+      setEmail: (e) => this.setState({ email: e.target.value, emailErr: '' }),
+      setMessage: (e) => this.setState({ message: e.target.value, msgErr: '' }),
+      setHp: (e) => this.setState({ hp: e.target.value }),
+      emailErr: s.emailErr, msgErr: s.msgErr, emailInvalid: s.emailErr ? 'true' : 'false', msgInvalid: s.msgErr ? 'true' : 'false',
+      errorMsg: s.errorMsg,
+      errorStyle: s.errorMsg ? 'margin: 0; padding: 12px; border: 1px solid #8a2a3a; border-radius: 8px; background: #fff0f3; color: #8a2a3a' : 'display: none',
+      cantSend: s.status === 'sending' || !CONTACT.formspreeId, busy: s.status === 'sending' ? 'true' : 'false',
+      btnExtra: s.status === 'sending' || !CONTACT.formspreeId ? 'opacity: .6; cursor: not-allowed' : '',
+      sendLabel: s.status === 'sending' ? 'Sending…' : 'Send',
+      deliveryNote: CONTACT.formspreeId
+        ? 'Messages are delivered by Formspree. We only use your email address to reply to you.'
+        : 'This form isn’t connected yet, so messages can’t be sent from here.' + (CONTACT.emailReady ? ' Please email ' + CONTACT.email + ' instead.' : ''),
+      submit: (e) => this.send(e),
+      again: () => this.setState({ status: 'idle', errorMsg: '', sentTo: '' })
     };
   }
 }
