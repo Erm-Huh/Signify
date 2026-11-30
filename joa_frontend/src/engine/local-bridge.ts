@@ -22,6 +22,8 @@ export interface LocalBridgeOptions {
 
 type Listener = ((ev: any) => void) | null;
 const CONNECTING = 0, OPEN = 1, CLOSED = 3;
+/** Upper bound for one MediaPipe worker to download its files and start (slow mobile networks included). */
+const GRAPH_TIMEOUT_MS = 180_000;
 
 interface Graph { worker: Worker; busy: boolean; ready: boolean; kind: 'holistic' | 'hand'; sent: number; skipped: number }
 
@@ -88,6 +90,7 @@ export class LocalBridge {
       const [info, ...g] = await Promise.all([recogReady, ...graphs]);
       this.readyInfo = { ...info, graphs: g };
       this.recog.onmessage = (ev) => this.fromRecognition(ev.data);
+      this.emit({ type: 'loading', stage: 'camera', detail: 'Models ready. Starting the camera… Allow it when your browser asks.' });
       await this.openCamera();
       this.readyState = OPEN;
       this.onopen?.({});
@@ -106,9 +109,11 @@ export class LocalBridge {
     const g: Graph = { worker, busy: false, ready: false, kind, sent: 0, skipped: 0 };
     this.graphs.push(g);
     return new Promise((resolve, reject) => {
+      // A worker that never answers (e.g. a WebGL stall) becomes an error on the page, not an endless spinner.
+      const timer = setTimeout(() => reject(new Error(`${kind}: MediaPipe did not start within ${GRAPH_TIMEOUT_MS / 1000} s`)), GRAPH_TIMEOUT_MS);
       worker.onmessage = (ev) => {
         const m = ev.data;
-        if (m.type === 'ready') { g.ready = true; resolve(m); }
+        if (m.type === 'ready') { clearTimeout(timer); g.ready = true; this.emit({ type: 'loading', stage: `${kind}-ready`, detail: 'Hand tracking ready…' }); resolve(m); }
         else if (m.type === 'done') g.busy = false;
         else if (m.type === 'delegate') console.info('[signify]', kind, 'switched to the', m.delegate, 'delegate:', m.reason);
         else if (m.type === 'error') {

@@ -34,8 +34,12 @@ export async function openCamera(video: HTMLVideoElement): Promise<MediaStream> 
   video.muted = true;
   video.playsInline = true;
   video.srcObject = stream;
-  await video.play().catch(() => undefined);
-  if (!video.videoWidth) await new Promise((r) => video.addEventListener('loadedmetadata', r, { once: true }));
+  // Never wait forever: some engines leave play() pending, or fired loadedmetadata before we listen.
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  await Promise.race([video.play().catch(() => undefined), sleep(3000)]);
+  if (video.readyState < 1 || !video.videoWidth) {
+    await Promise.race([new Promise((r) => video.addEventListener('loadedmetadata', r, { once: true })), sleep(10_000)]);
+  }
   return stream;
 }
 

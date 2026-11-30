@@ -89,8 +89,13 @@ test('@webkit WebKit: models and MediaPipe start; camera state is reported (no c
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') console.log('[webkit]', m.text()); });
+  test.setTimeout(300_000);
   await page.goto('visit.html');
-  await expect.poll(async () => (await msgs(page)).map((m) => m.type).join(','), { timeout: 150_000 }).toMatch(/hello/);
+  try {
+    await expect.poll(async () => (await msgs(page)).map((m) => m.type).join(','), { timeout: 240_000 }).toMatch(/hello/);
+  } finally {
+    console.log('webkit startup steps', JSON.stringify((await msgs(page)).filter((m) => m.type !== 'state').map((m) => m.stage ?? m.type)));
+  }
   const all = await msgs(page);
   const hello = all.find((m) => m.type === 'hello');
   const err = all.find((m) => m.type === 'error');
