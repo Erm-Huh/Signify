@@ -23,11 +23,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/check-dist.mjs
-      - name: Assemble the site (same URLs as the old branch deploy)
+      # Served at https://usesignify.com/ (custom domain set in Settings -> Pages). dist/ already holds
+      # redirects from the old joa_frontend/*.html URLs; Blake_frontend/ keeps its old path.
+      - name: Assemble the site
         run: |
           mkdir -p site
-          cp -R dist/joa_frontend site/joa_frontend
-          cp index.html app.js README.md .nojekyll site/
+          cp -R dist/. site/
+          cp .nojekyll site/
           cp -R Blake_frontend site/Blake_frontend
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

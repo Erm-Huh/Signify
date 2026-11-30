@@ -15,7 +15,7 @@ test('@hello @bench steady-state performance', async ({ page, browserName }) => 
     });
   });
   const t0 = Date.now();
-  await page.goto('visit.html' + QUERY);
+  await page.goto('translate/' + QUERY);
   await page.waitForFunction(() => (window as any).__hello, null, { timeout: 120_000 });
   const readyMs = Date.now() - t0;
   await page.waitForTimeout(SECONDS * 1000);

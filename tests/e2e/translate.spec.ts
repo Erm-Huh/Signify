@@ -32,7 +32,7 @@ test('@hello on-device recognition commits HELLO from the camera, nothing leaves
   await record(page);
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
   const t0 = Date.now();
-  await page.goto('visit.html');
+  await page.goto('translate/');
   await expect(page.getByText('Recognition runs on this device')).toBeVisible();
   const ready = Date.now() - t0;
   await expect.poll(async () => (await last(page))?.text ?? '', { timeout: 150_000, intervals: [1000] }).toContain('HELLO');
@@ -50,7 +50,7 @@ test('@hello on-device recognition commits HELLO from the camera, nothing leaves
 
 test('@hello pause releases the camera and resume reopens it', async ({ page }) => {
   await record(page);
-  await page.goto('visit.html');
+  await page.goto('translate/');
   await expect(page.getByText('Recognition runs on this device')).toBeVisible();
   await page.getByRole('button', { name: 'Pause camera' }).click();
   await expect.poll(async () => (await last(page))?.paused).toBe(true);
@@ -65,7 +65,7 @@ test('@hello pause releases the camera and resume reopens it', async ({ page }) 
 // Python bridge on the same looping clip (docs/BROWSER_MIGRATION.md, "Live comparison").
 test('@movie live clip: THANK YOU and PLEASE are both committed', async ({ page }) => {
   await record(page);
-  await page.goto('visit.html');
+  await page.goto('translate/');
   await expect(page.getByText('Recognition runs on this device')).toBeVisible();
   await expect.poll(async () => (await last(page))?.text ?? '', { timeout: 150_000, intervals: [1000] }).toMatch(/THANK YOU.*PLEASE|PLEASE.*THANK YOU/);
   const commits = (await msgs(page)).flatMap((m) => m.commits ?? []).map((c: any) => c.label);
@@ -75,7 +75,7 @@ test('@movie live clip: THANK YOU and PLEASE are both committed', async ({ page 
 
 test('@hello how.html live viewer: camera only after a click, then live state from this device', async ({ page }) => {
   await record(page);
-  await page.goto('how.html');
+  await page.goto('how/');
   const hood = page.locator('signify-hood');
   await expect(hood.getByRole('button', { name: 'start camera' })).toBeVisible();
   expect(await last(page)).toBeUndefined(); // nothing running before the click
@@ -90,7 +90,7 @@ test('@webkit WebKit: models and MediaPipe start; camera state is reported (no c
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') console.log('[webkit]', m.text()); });
   test.setTimeout(300_000);
-  await page.goto('visit.html');
+  await page.goto('translate/');
   try {
     await expect.poll(async () => (await msgs(page)).map((m) => m.type).join(','), { timeout: 240_000 }).toMatch(/hello/);
   } finally {

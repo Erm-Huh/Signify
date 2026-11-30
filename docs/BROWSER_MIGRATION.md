@@ -11,7 +11,7 @@ Each number can be reproduced with the command next to it.
 ## 1. Architecture
 
 ```
-page (visit.html / how.html, unchanged template runtime)
+page (translate/ and how/, unchanged template runtime)
   │  same messages as ws_bridge.py: hello / state / error, cmd / debug
   ▼
 LocalBridge (src/engine/local-bridge.ts) ── getUserMedia ─► <video> preview (mirrored, never uploaded)
@@ -179,13 +179,14 @@ HTTPS, which Pages provides, or localhost.
 npm ci
 npm run build                 # public build: word model only (VITE_ENABLE_LETTERS unset)
 node scripts/check-dist.mjs   # guard: models identical, no letter files, no validation clips, no keys
-npm run preview               # http://localhost:4173/Signify/joa_frontend/visit.html
+npm run preview               # http://localhost:4173/translate/
 ```
 
-- Vite builds `joa_frontend/` with `base: /Signify/joa_frontend/`, so every URL stays the same.
+- The site is served at **https://usesignify.com/** (custom domain, set in Settings → Pages). Vite builds `joa_frontend/` with `base: /`, one folder per page: `/translate/`, `/how/`, `/why/`, `/team/`.
+- Old addresses keep working: `erm-huh.github.io/Signify/<path>` is redirected by GitHub to `usesignify.com/<path>`, and the build writes redirect pages at the old `joa_frontend/*.html` paths (query string and `#hash` kept).
 - The classic page scripts (`assets/view.js`, inline `Component`s) are copied unbundled. The engine joins them through one module entry, `src/engine/index.ts`, which sets `window.SignifyEngine`.
-- `.github/workflows/pages.yml` builds, runs the guard and publishes `dist/joa_frontend`, plus the current root files and `Blake_frontend/`.
-- **Two things have to happen together, and both need your approval:** merging to `main`, and switching Settings → Pages → Source to "GitHub Actions". Until the source is switched, the old branch deploy keeps serving the repo as files, and the new `visit.html` would reference an unbuilt `src/engine/index.ts`.
+- `.github/workflows/pages.yml` builds, runs the guard and publishes `dist/` plus `Blake_frontend/` (unchanged path). The old root prototype (`index.html`, `app.js` in the repo root) stays in the repo but is no longer served; `/` is the Signify home page.
+- Pages builds from GitHub Actions (Settings → Pages → Source). The custom domain is set in the same settings page (not with a `CNAME` file, which Actions deploys ignore). DNS for usesignify.com is in Cloudflare: apex A/AAAA records to GitHub Pages and `www` CNAME to `erm-huh.github.io`, all **DNS only** (not proxied) so GitHub can issue the HTTPS certificate.
 - `water_backend/`, `asl_recognition/` and the Python sources would no longer be served as files on Pages. Nothing on the site links to them.
 
 **Licences of what the public site serves:** GestureSign model (MIT, data asl-signs CC BY 4.0), MediaPipe

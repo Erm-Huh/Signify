@@ -1,15 +1,22 @@
 # Signify website (wireframe V4)
 
-Plain HTML/CSS/JS, no build step. Fonts come from Google Fonts (DM Sans). GitHub Pages can serve this folder as is.
+Plain HTML/CSS/JS pages, plus the in-browser recognition engine in `src/engine/` (built with Vite).
+Fonts come from Google Fonts (DM Sans). Live at **https://usesignify.com/**; each page is a folder, so the
+URLs have no `.html`:
 
-| File | Page |
-|---|---|
-| `index.html` | Home |
-| `visit.html` | Translate: camera, tap to say, speaker box (speech to text + name catching), text to speech, visit summary |
-| `why.html` | Why it matters |
-| `how.html` | How it works |
-| `team.html` | Team (headshots in `assets/`) |
-| `assets/view.js` | Small template runtime the pages use (documented at the top of the file) |
+| File | URL | Page |
+|---|---|---|
+| `index.html` | `/` | Home |
+| `translate/index.html` | `/translate/` | Translate: camera, tap to say, speaker box (speech to text + name catching), text to speech, visit summary |
+| `why/index.html` | `/why/` | Why it matters |
+| `how/index.html` | `/how/` | How it works |
+| `team/index.html` | `/team/` | Team (headshots in `assets/`) |
+| `assets/view.js` | | Small template runtime the pages use (documented at the top of the file) |
+
+The old `…/Signify/joa_frontend/*.html` addresses still work: GitHub sends them to
+`usesignify.com/joa_frontend/*.html`, and the build puts small redirect pages there (`LEGACY_REDIRECTS` in
+`vite.config.ts`). Links and asset paths in the pages are absolute (`/translate/`, `/assets/view.js`), because
+the site is served from the domain root.
 
 Each page has a `<template id="view">` with the design's markup and a `class Component` with its state and behavior.
 
@@ -22,7 +29,7 @@ shared fixtures. The engine sends the page the same messages the laptop bridge d
 Details, parity results, measurements and known differences: [docs/BROWSER_MIGRATION.md](../docs/BROWSER_MIGRATION.md).
 
 ```
-webcam -> getUserMedia -> vision workers (MediaPipe) -> recognition worker (ONNX Runtime Web) -> visit.html
+webcam -> getUserMedia -> vision workers (MediaPipe) -> recognition worker (ONNX Runtime Web) -> translate/index.html
 ```
 
 The public build ships the **word model only** (250 signs). The A–Z letter model stays off until its
@@ -37,9 +44,9 @@ the key has to stay on the laptop.
 
 ```bash
 npm ci
-npm run dev            # http://localhost:5173/Signify/joa_frontend/visit.html (word model only)
+npm run dev            # http://localhost:5173/translate/ (word model only)
 npm run dev:letters    # same, with the letter model (local use only)
-npm run build          # dist/joa_frontend, the public build; then: node scripts/check-dist.mjs
+npm run build          # dist/, the public build; then: node scripts/check-dist.mjs
 npm test               # parity + unit tests
 ```
 
@@ -67,7 +74,7 @@ cd water_backend
 npm run dev            # from the repo root
 ```
 
-Open http://localhost:5173/Signify/joa_frontend/visit.html, then **Settings → Recognition runs: On a laptop
+Open http://localhost:5173/translate/, then **Settings → Recognition runs: On a laptop
 bridge → Save**. The badge above the camera should say **Sign bridge connected**. (The choice is remembered
 in this browser; switch back to "On this device" the same way.)
 
@@ -127,7 +134,7 @@ its own bar (the two scores are never compared):
 | Words (GestureSign, 250 signs) | calibrated probability ≥ **0.29** with the signer in frame | **2** agreeing windows in a row (`min_stable_windows`) | threshold: `notSureBelow` in `water_backend/models/model-meta.json`; stability: `water_backend/app/live.py` |
 
 To make it stricter or looser, change those constants in `water_backend`. `WORD_BAR` / `LETTER_BAR`
-at the top of `visit.html`'s script only draw the progress bar; keep them in step with the
+at the top of `translate/index.html`'s script only draw the progress bar; keep them in step with the
 backend values. Note that `tests/test_alphabet.py` pins the letter values to upstream's
 (0.50 / 0.75 / 10), so update that test if you change them on purpose.
 
@@ -156,7 +163,7 @@ file against this repo: the model, the labels and the pipeline code are identica
 ```
 webcam -> ws_bridge.py -> MediaPipe Hands (21 landmarks) -> 1-euro smoothing -> normalise + render skeleton
        -> asl_cnn_model.onnx -> softmax, averaged over 8 frames -> J/Z motion check
-       -> commit rule (>= 0.75 for 10 still frames) -> text buffer -> "text" + "commits" -> visit.html
+       -> commit rule (>= 0.75 for 10 still frames) -> text buffer -> "text" + "commits" -> translate/index.html
 ```
 
 The word model runs on the same frames in parallel; `recognition_router.py` decides what the
@@ -229,7 +236,7 @@ and fills in their name.
 
 Keywords: doctor, Dr, doc, physician, surgeon, MD, resident, attending, specialist; nurse, RN, LPN, NP, CNA,
 medical assistant; receptionist, front desk, registration; pharmacist, checkout, billing (`ROLE_WORDS` at the
-top of `visit.html`'s script). **Fix name** still corrects anything it gets wrong.
+top of `translate/index.html`'s script). **Fix name** still corrects anything it gets wrong.
 
 ## Still simulated
 
