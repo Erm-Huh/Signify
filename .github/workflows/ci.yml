@@ -33,7 +33,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium webkit
           tests/e2e/make-fake-cameras.sh
-          npx playwright test --project=chromium-hello --project=chromium-movie --project=webkit tests/e2e/translate.spec.ts tests/e2e/ui-regression.spec.ts
+          npx playwright test --project=chromium-hello --project=chromium-movie --project=webkit tests/e2e/translate.spec.ts tests/e2e/ui-regression.spec.ts tests/e2e/contact.spec.ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: playwright-results, path: test-results, retention-days: 7 }
