@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signify validation</title>
+<meta name="robots" content="noindex">
+<style>body{font:14px system-ui,sans-serif;margin:24px;color:#2f2f2f}pre{background:#f3eefa;padding:12px;border-radius:10px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Browser vs Python landmarks</h1>
+<p>Development page (not part of the public site). Decodes an example clip frame by frame at the
+timestamps the Python reference used and runs the browser MediaPipe graphs on each frame.
+Driven by <code>tests/e2e/validate.spec.ts</code>.</p>
+<pre id="log">idle</pre>
+<script type="module" src="./src/engine/validate.ts"></script>
+</body>
+</html>

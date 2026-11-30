@@ -1,0 +1,10 @@
+node_modules/
+dist/
+joa_frontend/public/generated/
+test-results/
+playwright-report/
+.DS_Store
+docs/validation/*.json
+!docs/validation/summary.json
+!docs/validation/sweep.json
+!docs/validation/bench-*.json

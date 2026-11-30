@@ -22,6 +22,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 @media (prefers-reduced-motion:reduce){.cam-glow{transition:none}}
 </style>
 <script src="assets/view.js"></script>
+<!-- On-device recognition (camera, MediaPipe, ONNX Runtime Web in workers). Nothing is uploaded. -->
+<script type="module" src="./src/engine/index.ts"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -107,13 +109,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 </div>
 <div style="display: contents"><sc-if value="{{settingsOpen}}">
 <form onSubmit="{{saveSettings}}" style="background: #f3eefa; border-radius: 16px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 240px">Sign bridge address (laptop)<input type="url" value="{{wsDraft}}" onChange="{{onWsDraft}}" spellcheck="false" style="min-height: 44px; border: 1px solid #8a7f99; border-radius: 14px; padding: 0 12px; font: inherit; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 200px">Recognition runs<select value="{{engineDraft}}" onChange="{{onEngineDraft}}" style="min-height: 44px; border: 1px solid #8a7f99; border-radius: 14px; padding: 0 10px; font: inherit; font-weight: 400; background: #ffffff"><option value="browser">On this device (no install)</option><option value="bridge">On a laptop bridge (Python)</option></select></label>
+<div style="display: contents"><sc-if value="{{draftIsBridge}}" hint-placeholder-val="{{false}}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 240px">Sign bridge address (laptop)<input type="url" value="{{wsDraft}}" onChange="{{onWsDraft}}" spellcheck="false" style="min-height: 44px; border: 1px solid #8a7f99; border-radius: 14px; padding: 0 12px; font: inherit; font-weight: 400"></label></sc-if></div>
+<div style="display: contents"><sc-if value="{{draftIsBrowser}}" hint-placeholder-val="{{false}}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 200px">Accelerator<select value="{{epDraft}}" onChange="{{onEpDraft}}" style="min-height: 44px; border: 1px solid #8a7f99; border-radius: 14px; padding: 0 10px; font: inherit; font-weight: 400; background: #ffffff"><option value="wasm">WebAssembly (works everywhere)</option><option value="webgpu">WebGPU (experimental, falls back)</option></select></label></sc-if></div>
 <button type="submit" style="min-height: 44px; padding: 0 18px; border-radius: 14px; border: none; background: #7d5ba6; color: #ffffff; font-weight: 700">Save</button>
 <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; flex: 1 1 100%">Sign glow<input type="range" min="0" max="10" value="{{glow}}" onChange="{{setGlow}}" aria-label="Glow around the camera when a sign is accepted" style="flex: 1; accent-color: #558564"><span style="width: 64px; font-weight: 400">{{glowLabel}}</span><button type="button" onClick="{{previewGlow}}" style="min-height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid #8a7f99; background: #ffffff; color: #2f2f2f; font-weight: 600">Preview</button></label>
 </form>
 </sc-if></div>
 <div class="cam-glow" style="{{camStyle}}">
 <img id="preview" src="{{frameSrc}}" alt="Live camera preview from the sign bridge" style="{{frameStyle}}">
+<video id="preview-video" playsinline="" muted="" autoplay="" aria-label="Your camera (mirrored). It stays on this device." style="{{videoStyle}}"></video>
 <sc-if value="{{camPrompt}}"><div style="position: relative; text-align: center; color: #444; font-size: 18px; font-weight: 600; padding: 16px; max-width: 420px">{{camPromptText}}</div></sc-if>
 <div style="display: contents"><sc-if value="{{paused}}" hint-placeholder-val="{{false}}">
 <div role="status" style="position: absolute; inset: 0; background: #2f2f2f; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px">
@@ -135,7 +140,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 <button type="button" onClick="{{cmdCapture}}" disabled="{{signOff}}" style="{{primaryBtn}}">{{captureLabel}}</button>
 <button type="button" onClick="{{cmdSpace}}" disabled="{{bridgeOff}}" aria-label="End the word (space)" style="{{spaceBtn}}">Space ␣</button>
 <button type="button" onClick="{{cmdConfirm}}" disabled="{{signOff}}" style="{{liveBtn}}">Confirm</button>
-<button type="button" onClick="{{cmdMode}}" disabled="{{signOff}}" aria-label="{{modeAria}}" style="{{liveBtn}}">{{modeLabel}}</button>
+<div style="display: contents"><sc-if value="{{multiMode}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{cmdMode}}" disabled="{{signOff}}" aria-label="{{modeAria}}" style="{{liveBtn}}">{{modeLabel}}</button></sc-if></div>
 <span style="font-size: 14px; color: #444">{{signHint}}</span>
 </div>
 <div aria-live="polite" style="{{statusStyle}}">{{statusText}}</div>
@@ -183,6 +188,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 <button type="button" onClick="{{clearSigns}}" style="min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid #8a7f99; background: #ffffff; color: #2f2f2f">Start over</button>
 <span style="font-size: 12px; color: #444">{{composeHint}}</span>
 </div>
+<sc-if value="{{hasSmart}}" hint-placeholder-val="{{false}}">
+<div aria-live="polite" style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: #eef6f0; border: 1px solid #558564; border-radius: 16px; padding: 10px 12px">
+<div style="flex: 1 1 220px; display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #2f2f2f">✨ SMART SENTENCE</span><strong style="font-size: 19px">{{smartText}}</strong></div>
+<button type="button" onClick="{{saySmart}}" style="min-height: 44px; padding: 0 18px; border-radius: 14px; border: none; background: #558564; color: #ffffff; font-weight: 700">Say this</button>
+<button type="button" onClick="{{useSmart}}" style="min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid #8a7f99; background: #ffffff; color: #2f2f2f">Edit</button>
+</div>
+</sc-if>
 <div style="background: #fff0f3; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
 <div><span style="display: block; font-size: 12px; font-weight: 600; color: #444">FOR THE SPEAKER</span><strong style="font-size: 16px">Talk to the patient</strong></div>
@@ -240,12 +252,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #7d5ba6;outline-offset:2p
 </template>
 
 <script>
-// Live mode = Blake's bridge (Blake_frontend/server/ws_bridge.py) running on the laptop.
-// Python owns the webcam, runs the word + letter models and decides what is committed;
-// this page shows its preview + state over a WebSocket and sends commands back.
-// The page can be opened from localhost or GitHub Pages: it always connects to the laptop.
+// Two interchangeable sign engines that speak the same messages (ws_bridge.py's protocol):
+//  * 'browser' (default): everything runs on this device. src/engine (camera, MediaPipe and
+//    ONNX Runtime Web in workers) is a port of water_backend; no video or landmarks leave the page.
+//  * 'bridge': Blake's Python bridge (Blake_frontend/server/ws_bridge.py) on a laptop, over a
+//    WebSocket. It owns the webcam, streams JPEG previews and can speak with ElevenLabs.
+// Either way the engine decides what is committed; this page shows its state and sends commands.
 // Speech uses the browser for now (speechSynthesis + SpeechRecognition); ElevenLabs will replace say() and listen*().
 const DEFAULT_WS = 'ws://localhost:8765';
+const ENGINES = ['browser', 'bridge'];
 const RETRY_MS = 1500;
 // Each model's own "confident" bar, mirrored from water_backend (used only to draw the progress bar):
 // word = GestureSign's calibrated notSureBelow, letter = upstream COMMIT_CONFIDENCE (app/asl_alphabet/spelling.py).
@@ -261,6 +276,34 @@ function glowStyle(on, g) {
   if (!on || k === 0) return 'border: 1px solid #ece6f2; box-shadow: 0 0 0 0 rgba(85,133,100,0);';
   return 'border: 1px solid #558564; box-shadow: 0 0 0 ' + Math.round(3 + 9 * k) + 'px rgba(85,133,100,' + (0.10 + 0.22 * k).toFixed(2) + '), 0 0 ' +
     Math.round(18 + 42 * k) + 'px ' + Math.round(4 * k) + 'px rgba(85,133,100,' + (0.12 + 0.33 * k).toFixed(2) + ');';
+}
+// Smart sentence (demo): signed words come out in ASL order ("WHERE POTTY"). When they match a
+// known clinic request, suggest a natural English sentence the patient can say with one tap.
+// Rule based for now: every group must appear (any word in a group counts); the rule with the
+// most groups wins. A language model is the long-term version (see the roadmap).
+const SMART = [
+  { need: [['where'], ['potty', 'bathroom', 'restroom', 'toilet']], say: 'Where’s the bathroom?' },
+  { need: [['where'], ['water', 'drink']], say: 'Where can I get some water?' },
+  { need: [['where'], ['food', 'eat']], say: 'Where can I get something to eat?' },
+  { need: [['thirsty'], ['water', 'drink']], say: 'I’m thirsty. Could I have some water, please?' },
+  { need: [['water', 'drink'], ['please']], say: 'Could I have some water, please?' },
+  { need: [['hungry'], ['food', 'eat']], say: 'I’m hungry. Could I get something to eat?' },
+  { need: [['head'], ['hot']], say: 'My head feels hot. I think I have a fever.' },
+  { need: [['eye'], ['see'], ['not', 'no']], say: 'I’m having trouble seeing.' },
+  { need: [['yesterday'], ['sleepy', 'sleep', 'tired']], say: 'I’ve felt very tired since yesterday.' },
+  { need: [['thank'], ['bye']], say: 'Thank you. Goodbye!' },
+  { need: [['sick']], say: 'I feel sick.' },
+  { need: [['thirsty']], say: 'I’m thirsty.' },
+  { need: [['hungry']], say: 'I’m hungry.' },
+  { need: [['potty', 'bathroom']], say: 'I need to use the bathroom.' }
+];
+function smartSentence(text) {
+  const words = new Set(String(text || '').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean));
+  let best = null;
+  for (const r of SMART) {
+    if (r.need.every((g) => g.some((w) => words.has(w))) && (!best || r.need.length > best.need.length)) best = r;
+  }
+  return best ? best.say : '';
 }
 const pct = (x) => Math.round((x || 0) * 100) + '%';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -342,6 +385,8 @@ class Component extends DCLogic {
     this.state = { stop: 0, visited: [0], running: false, chips: [], hold: 0, flash: false, caught: null, urgent: false, interp: false,
       threads: [[], [], [], [], []], voice: 0, speed: 3, vol: 4, auto: true, saying: '', flipped: false, draft: '', copied: false, queue: 2, listening: false, heard: '', lines: 0, names: {}, editing: false, nameDraft: '',
       ws: store.get('signify.ws') || DEFAULT_WS, conn: 'connecting',
+      engine: ENGINES.indexOf(store.get('signify.engine')) > -1 ? store.get('signify.engine') : 'browser',
+      ep: store.get('signify.ep') === 'webgpu' ? 'webgpu' : 'wasm', engineDraft: 'browser', epDraft: 'wasm', loading: '', engineInfo: null,
       glow: (() => { const g = Number(store.get('signify.glow')); return Number.isFinite(g) && store.get('signify.glow') !== null ? Math.max(0, Math.min(10, g)) : 6; })(),
       settingsOpen: false, wsDraft: '', compose: '', composeEdited: false, b: null, bridgeError: '', listenError: '',
       ttsEngine: null, ttsNote: '', pauseReq: null, whoFlash: false };
@@ -471,7 +516,8 @@ class Component extends DCLogic {
   connect() {
     this.disconnect();
     if (this.gone) return;
-    this.setState({ conn: 'connecting' });
+    this.setState({ conn: 'connecting', loading: '', engineInfo: null });
+    if (this.state.engine === 'browser') { this.connectLocal(); return; }
     let sock;
     try { sock = new WebSocket(this.state.ws); }
     catch (e) { this.setState({ conn: 'bad', bridgeError: 'That bridge address isn’t valid. Check Settings.' }); return; }
@@ -490,6 +536,33 @@ class Component extends DCLogic {
       if (!this.gone) this.retryT = setTimeout(() => this.connect(), RETRY_MS);
     };
   }
+  // On-device engine: same surface as the WebSocket (readyState, send, onopen, onmessage).
+  connectLocal() {
+    const E = window.SignifyEngine;
+    if (!E) { window.addEventListener('signify-engine-ready', () => { if (!this.gone && this.state.engine === 'browser' && !this.sock) this.connect(); }, { once: true }); return; }
+    const why = E.unsupportedReason();
+    if (why) { this.setState({ conn: 'bad', bridgeError: why + ' Try a current Chrome, Edge or Safari, or use a laptop bridge (Settings).' }); return; }
+    // ?ep=webgpu|wasm and ?delegate=CPU|GPU override Settings (for benchmarks and troubleshooting)
+    const q = new URLSearchParams(location.search);
+    const ep = q.get('ep') === 'webgpu' || q.get('ep') === 'wasm' ? q.get('ep') : this.state.ep;
+    const delegate = q.get('delegate') === 'CPU' ? 'CPU' : 'GPU';
+    const sock = E.createLocalBridge({ video: document.getElementById('preview-video'), ep: ep, delegate: delegate });
+    this.sock = sock;
+    sock.onopen = () => {
+      if (this.sock !== sock) return;
+      this.setState({ conn: 'ok', bridgeError: '', loading: '' });
+      if (this.state.pauseReq === 'pause') sock.send(JSON.stringify({ type: 'cmd', cmd: 'pause' }));
+    };
+    sock.onmessage = (ev) => { if (this.sock === sock) this.onBridge(ev.data); };
+    sock.onclose = () => { if (this.sock === sock) { this.sock = null; this.setState({ conn: 'bad', b: null }); } };   // only on a deliberate close
+  }
+  local() { return this.state.engine === 'browser'; }
+  // Is there a live picture to show? (on-device: the <video>; bridge: its JPEG frames)
+  hasPicture() {
+    if (!this.local()) return !!this.frameUrl;
+    const v = document.getElementById('preview-video');
+    return !!(v && v.srcObject && this.state.conn === 'ok');
+  }
   disconnect() {
     if (this.retryT) { clearTimeout(this.retryT); this.retryT = null; }
     const sock = this.sock; this.sock = null;
@@ -500,7 +573,8 @@ class Component extends DCLogic {
     if (typeof data !== 'string') { if (!this.isPaused()) this.setFrame(URL.createObjectURL(data)); return; }   // JPEG preview
     let m;
     try { m = JSON.parse(data); } catch (e) { return; }
-    if (m.type === 'hello') { this.setState({ ttsEngine: m.tts || null }); return; }
+    if (m.type === 'hello') { this.setState({ ttsEngine: m.tts || null, engineInfo: m.engine === 'browser' ? m : null }); return; }
+    if (m.type === 'loading') { this.setState({ loading: m.detail || 'Loading…' }); return; }
     if (m.type === 'tts_audio' || m.type === 'tts_error') { this.onTts(m); return; }
     if (m.type === 'state') {
       const patch = Object.assign({ b: m }, this.syncCompose(m.text));
@@ -527,7 +601,7 @@ class Component extends DCLogic {
       }
       this.setState(patch);
     } else if (m.type === 'error') {
-      this.setState({ bridgeError: 'Bridge: ' + (m.error || 'something went wrong') });
+      this.setState({ bridgeError: (this.local() ? '' : 'Bridge: ') + (m.error || 'something went wrong') });
     }
   }
   // Keep the conversation paragraph in step with the bridge's committed text.
@@ -574,7 +648,7 @@ class Component extends DCLogic {
     if (this.sock && this.sock.readyState === WebSocket.OPEN) this.sock.send(JSON.stringify({ type: 'cmd', cmd: pause ? 'pause' : 'resume' }));
   }
   send(cmd) {
-    if (!this.sock || this.sock.readyState !== WebSocket.OPEN) { this.setState({ bridgeError: 'Not connected to the sign bridge yet.' }); return; }
+    if (!this.sock || this.sock.readyState !== WebSocket.OPEN) { this.setState({ bridgeError: this.local() ? 'Sign recognition is still starting.' : 'Not connected to the sign bridge yet.' }); return; }
     this.sock.send(JSON.stringify({ type: 'cmd', cmd: cmd }));
   }
   // Blake's keyboard shortcuts. Tab is left alone so keyboard navigation still works; M switches mode instead.
@@ -633,10 +707,16 @@ class Component extends DCLogic {
     const tidy = (t) => t.replace(/\bi\b/g, 'I').replace(/^\s+/, '').replace(/^./, (c) => c.toUpperCase());
     const composeText = s.composeEdited ? s.compose : tidy(s.compose);
     const composeEmpty = !composeText.trim();
+    const smart = composeEmpty ? '' : smartSentence(composeText);
+    const hasSmart = !!smart && smart.toLowerCase().replace(/[^a-z]/g, '') !== composeText.toLowerCase().replace(/[^a-z]/g, '');
     const btn = (primary, off) => 'min-height: 48px; padding: 0 22px; border-radius: 14px; font-weight: 600; ' + (off ? 'opacity: .45; cursor: not-allowed; ' : '') +
       (primary ? 'background: ' + LIL + '; color: #ffffff; border: 1px solid ' + LIL + ';' : 'background: #ffffff; color: ' + LIL + '; border: 1px solid ' + LIL + ';');
-    const HEALTH = { connecting: ['Connecting to sign bridge…', '#f3eefa', LIL], ok: ['Sign bridge connected', '#eaf4ee', '#2f5a3c'],
-      bad: ['Sign bridge offline · retrying', '#fff0f3', '#8a2a3a'] }[s.conn] || ['', '#fff', GR];
+    const local = this.local();
+    const picture = this.hasPicture();
+    const letters = !b || b.letters_enabled !== false;
+    const HEALTH = (local
+      ? { connecting: ['Starting on-device recognition…', '#f3eefa', LIL], ok: ['Recognition runs on this device', '#eaf4ee', '#2f5a3c'], bad: ['On-device recognition unavailable', '#fff0f3', '#8a2a3a'] }
+      : { connecting: ['Connecting to sign bridge…', '#f3eefa', LIL], ok: ['Sign bridge connected', '#eaf4ee', '#2f5a3c'], bad: ['Sign bridge offline · retrying', '#fff0f3', '#8a2a3a'] })[s.conn] || ['', '#fff', GR];
     const pill = (on) => on ? 'background: ' + LIL + '; color: #ffffff; border: 1px solid ' + LIL + ';' : 'background: #ffffff; color: ' + GR + '; border: 1px solid #8a7f99;';
     const voices = s.ttsEngine === 'elevenlabs'
       ? [['Warm', 'Sarah · calm'], ['Bright', 'Jessica · clear'], ['Deep', 'Brian · steady']]
@@ -670,29 +750,37 @@ class Component extends DCLogic {
       setGlow: (e) => { const g = Number(e.target.value); store.set('signify.glow', String(g)); this.setState({ glow: g }); },
       previewGlow: () => { this.setState({ flash: true }); clearTimeout(this.flashT); this.flashT = setTimeout(() => this.setState({ flash: false }), 900); },
       settingsOpen: s.settingsOpen, settingsExpanded: s.settingsOpen ? 'true' : 'false',
-      toggleSettings: () => this.setState(s.settingsOpen ? { settingsOpen: false } : { settingsOpen: true, wsDraft: s.ws }),
+      toggleSettings: () => this.setState(s.settingsOpen ? { settingsOpen: false } : { settingsOpen: true, wsDraft: s.ws, engineDraft: s.engine, epDraft: s.ep }),
+      engineDraft: s.engineDraft, onEngineDraft: (e) => this.setState({ engineDraft: e.target.value }),
+      draftIsBridge: s.engineDraft === 'bridge', draftIsBrowser: s.engineDraft !== 'bridge',
+      epDraft: s.epDraft, onEpDraft: (e) => this.setState({ epDraft: e.target.value }),
       wsDraft: s.wsDraft, onWsDraft: (e) => this.setState({ wsDraft: e.target.value }),
       saveSettings: (e) => {
         e.preventDefault();
         const ws = (s.wsDraft || '').trim() || DEFAULT_WS;
+        const engine = ENGINES.indexOf(s.engineDraft) > -1 ? s.engineDraft : 'browser', ep = s.epDraft === 'webgpu' ? 'webgpu' : 'wasm';
         this.stopListening();
-        this.setState({ ws: ws, settingsOpen: false, b: null, bridgeError: '', listening: false, heard: '', listenError: '' });
-        store.set('signify.ws', ws);
+        this.setState({ ws: ws, engine: engine, ep: ep, settingsOpen: false, b: null, bridgeError: '', listening: false, heard: '', listenError: '' });
+        store.set('signify.ws', ws); store.set('signify.engine', engine); store.set('signify.ep', ep);
         this.connect();
       },
       camStyle: 'position: relative; overflow: hidden; background: #f3eefa; height: 560px; max-height: 70vh; min-height: 360px; border-radius: 16px; display: flex; align-items: center; justify-content: center; ' + glowStyle(s.flash, s.glow),
       frameSrc: this.frameUrl || null,
-      frameStyle: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; ' + (this.frameUrl ? '' : 'display: none;'),
-      camPrompt: !this.frameUrl && !paused,
-      camPromptText: s.conn === 'ok' ? 'Connected. Waiting for the camera…'
+      frameStyle: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; ' + (this.frameUrl && !local ? '' : 'display: none;'),
+      videoStyle: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); ' + (local && picture && !paused ? '' : 'display: none;'),
+      camPrompt: !picture && !paused,
+      camPromptText: local
+        ? (s.conn === 'bad' ? 'Sign recognition could not start on this device.' : s.conn === 'ok' ? (s.bridgeError ? 'The camera is not available.' : 'Starting the camera…')
+          : (s.loading || 'Starting on-device recognition…') + ' Allow the camera when your browser asks. Video stays on this device.')
+        : s.conn === 'ok' ? 'Connected. Waiting for the camera…'
         : 'Waiting for the sign bridge at ' + s.ws + '. Start it on this laptop (see joa_frontend/README.md).',
-      showOverlay: !!(b && this.frameUrl) && !paused,
+      showOverlay: !!(b && picture) && !paused,
       paused: paused, notPaused: !paused,
       pauseLabel: paused ? 'Turn camera back on' : 'Pause camera',
       pauseBtn: 'min-height: 48px; padding: 0 18px; border-radius: 14px; font-weight: 700; font-size: 16px; ' +
         (paused ? 'border: none; background: ' + TEAL + '; color: #ffffff;' : 'border: 2px solid ' + GR + '; background: #ffffff; color: ' + GR + ';'),
       togglePause: () => this.togglePause(),
-      pausedText: s.conn === 'ok' ? 'The camera is off. Nothing is being seen or read.' : 'Camera paused. It stays off when the bridge reconnects.',
+      pausedText: s.conn === 'ok' || local ? 'The camera is off. Nothing is being seen or read.' : 'Camera paused. It stays off when the bridge reconnects.',
       cmdSpace: () => this.send('addspace'),
       liveWord: bWord, holdLabel: bHold,
       holdStyle: 'height: 8px; background: ' + TEAL + '; border-radius: 4px; transition: width .1s linear; width: ' + bPct + '%',
@@ -703,8 +791,11 @@ class Component extends DCLogic {
       cmdConfirm: () => this.send('confirm'),
       cmdMode: () => this.send('mode'),
       modeLabel: 'Mode: ' + (b ? (MODES[b.mode] || b.mode) : '–'),
+      multiMode: !b || !b.modes || b.modes.length > 1,
       modeAria: 'Recognition mode ' + (b ? (MODES[b.mode] || b.mode) : 'unknown') + '. Tap to switch between Auto, Words and Spell',
-      signHint: 'Just sign. Words and letters are added once they are confident. Lower your hand after spelling a word to add a space. Keys: P pause camera · Space end word · Enter confirm · M mode · W / L pick · Backspace undo.',
+      signHint: letters
+        ? 'Just sign. Words and letters are added once they are confident. Lower your hand after spelling a word to add a space. Keys: P pause camera · Space end word · Enter confirm · M mode · W / L pick · Backspace undo.'
+        : 'Just sign. Words are added once they are confident (250 everyday signs). Fingerspelling is not available on this site yet. Keys: P pause camera · Space capture a word · Enter confirm · Backspace undo.',
       statusText: s.bridgeError,
       statusStyle: s.bridgeError ? 'color: #8a2a3a; background: #fff0f3; padding: 10px 14px; border-radius: 14px; font-weight: 600; font-size: 15px' : 'min-height: 0',
       picking: !!(b && b.kind === 'AMBIGUOUS' && (b.alternatives || []).length),
@@ -715,6 +806,9 @@ class Component extends DCLogic {
       onCompose: (e) => this.setState({ compose: e.target.value, composeEdited: true }),
       composeKey: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!composeEmpty) this.sayComposeNow(composeText); } },
       sayCompose: () => { if (!composeEmpty) this.sayComposeNow(composeText); },
+      hasSmart: hasSmart, smartText: smart,
+      saySmart: () => { if (smart) this.sayComposeNow(smart); },
+      useSmart: () => { if (smart) this.setState({ compose: smart, composeEdited: true }); },
       composeStyle: 'width: 100%; box-sizing: border-box; margin-top: auto; min-height: 110px; resize: vertical; border-radius: 16px; padding: 12px 14px; ' +
         'font: inherit; font-size: 22px; font-weight: 600; line-height: 1.35; color: ' + GR + '; background: #ffffff; outline-offset: 2px; ' +
         (s.flash ? 'border: 2px solid ' + TEAL + ';' : 'border: 2px solid ' + LIL + ';'),

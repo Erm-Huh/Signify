@@ -1,0 +1,901 @@
+{
+ "hello": {
+  "frames": 72,
+  "browser_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "browser_delegate": "CPU",
+  "holistic": {
+   "left_hand": {
+    "both": 27,
+    "only_python": 0,
+    "only_browser": 1,
+    "neither": 44,
+    "agreement": 0.9861111111111112,
+    "mean_err": 0.007281432471337658,
+    "median_err": 0.005844715286587742
+   },
+   "right_hand": {
+    "both": 0,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 72,
+    "agreement": 1,
+    "mean_err": null,
+    "median_err": null
+   },
+   "pose_upper": {
+    "both": 72,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 1,
+    "mean_err": 0.03826614205896202,
+    "median_err": 0.03834612252494391
+   },
+   "lips": {
+    "both": 65,
+    "only_python": 7,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 0.9027777777777778,
+    "mean_err": 0.005841473773103544,
+    "median_err": 0.005344326501190496
+   }
+  },
+  "holistic_if_hands_swapped": {
+   "left_hand": {
+    "both": 0,
+    "only_python": 27,
+    "only_browser": 0,
+    "neither": 45,
+    "agreement": 0.625,
+    "mean_err": null,
+    "median_err": null
+   },
+   "right_hand": {
+    "both": 0,
+    "only_python": 0,
+    "only_browser": 28,
+    "neither": 44,
+    "agreement": 0.6111111111111112,
+    "mean_err": null,
+    "median_err": null
+   }
+  },
+  "hands": {
+   "frames": 72,
+   "both": 27,
+   "agreement": 1,
+   "median_err_hand_widths": 0.001677707732669479,
+   "p90_err_hand_widths": 0.019090876567156398
+  },
+  "words": {
+   "python_landmarks": [
+    "hello"
+   ],
+   "browser_landmarks": [
+    "hello"
+   ],
+   "python_reference_trace": [
+    "hello"
+   ],
+   "windows": [
+    {
+     "t": 0,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 0.5013368983957219,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 1.0026737967914439,
+     "python": [
+      "sign",
+      "hello",
+      0.953,
+      "hello"
+     ],
+     "browser": [
+      "sign",
+      "hello",
+      0.949,
+      "hello"
+     ]
+    },
+    {
+     "t": 1.5040106951871657,
+     "python": [
+      "sign",
+      "hello",
+      0.96,
+      "hello"
+     ],
+     "browser": [
+      "sign",
+      "hello",
+      0.953,
+      "hello"
+     ]
+    },
+    {
+     "t": 2.0053475935828877,
+     "python": [
+      "sign",
+      "hello",
+      0.962,
+      "hello"
+     ],
+     "browser": [
+      "sign",
+      "hello",
+      0.954,
+      "hello"
+     ]
+    }
+   ]
+  },
+  "letters": {
+   "python_landmarks": [],
+   "browser_landmarks": []
+  }
+ },
+ "thank_you": {
+  "frames": 62,
+  "browser_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "browser_delegate": "CPU",
+  "holistic": {
+   "left_hand": {
+    "both": 0,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 62,
+    "agreement": 1,
+    "mean_err": null,
+    "median_err": null
+   },
+   "right_hand": {
+    "both": 28,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 34,
+    "agreement": 1,
+    "mean_err": 0.0050598413159910665,
+    "median_err": 0.0028245147183214646
+   },
+   "pose_upper": {
+    "both": 62,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 1,
+    "mean_err": 0.030841133790221353,
+    "median_err": 0.031166393743421807
+   },
+   "lips": {
+    "both": 62,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 1,
+    "mean_err": 0.00541730844685552,
+    "median_err": 0.005236575708033387
+   }
+  },
+  "holistic_if_hands_swapped": {
+   "left_hand": {
+    "both": 0,
+    "only_python": 0,
+    "only_browser": 28,
+    "neither": 34,
+    "agreement": 0.5483870967741935,
+    "mean_err": null,
+    "median_err": null
+   },
+   "right_hand": {
+    "both": 0,
+    "only_python": 28,
+    "only_browser": 0,
+    "neither": 34,
+    "agreement": 0.5483870967741935,
+    "mean_err": null,
+    "median_err": null
+   }
+  },
+  "hands": {
+   "frames": 62,
+   "both": 27,
+   "agreement": 1,
+   "median_err_hand_widths": 0.002512899511291905,
+   "p90_err_hand_widths": 0.005130872789471811
+  },
+  "words": {
+   "python_landmarks": [
+    "thank you"
+   ],
+   "browser_landmarks": [
+    "thank you"
+   ],
+   "python_reference_trace": [
+    "thank you"
+   ],
+   "windows": [
+    {
+     "t": 0,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 0.5,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 1,
+     "python": [
+      "sign",
+      "thank you",
+      0.93,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.834,
+      "thank you"
+     ]
+    },
+    {
+     "t": 1.5,
+     "python": [
+      "sign",
+      "thank you",
+      0.898,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.835,
+      "thank you"
+     ]
+    },
+    {
+     "t": 2,
+     "python": [
+      "sign",
+      "thank you",
+      0.887,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.836,
+      "thank you"
+     ]
+    }
+   ]
+  },
+  "letters": {
+   "python_landmarks": [],
+   "browser_landmarks": []
+  }
+ },
+ "movie_200pm": {
+  "frames": 272,
+  "browser_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "browser_delegate": "CPU",
+  "holistic": {
+   "left_hand": {
+    "both": 6,
+    "only_python": 2,
+    "only_browser": 39,
+    "neither": 225,
+    "agreement": 0.8492647058823529,
+    "mean_err": 0.05373028332585896,
+    "median_err": 0.05166157267408657
+   },
+   "right_hand": {
+    "both": 141,
+    "only_python": 26,
+    "only_browser": 7,
+    "neither": 98,
+    "agreement": 0.8786764705882353,
+    "mean_err": 0.010044723373080941,
+    "median_err": 0.004468353568589288
+   },
+   "pose_upper": {
+    "both": 272,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 1,
+    "mean_err": 0.06222130900863254,
+    "median_err": 0.055095001528365335
+   },
+   "lips": {
+    "both": 272,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 1,
+    "mean_err": 0.00401852115148148,
+    "median_err": 0.003711228192063862
+   }
+  },
+  "holistic_if_hands_swapped": {
+   "left_hand": {
+    "both": 6,
+    "only_python": 2,
+    "only_browser": 142,
+    "neither": 122,
+    "agreement": 0.47058823529411764,
+    "mean_err": 0.054471762590449224,
+    "median_err": 0.06981278112453748
+   },
+   "right_hand": {
+    "both": 42,
+    "only_python": 125,
+    "only_browser": 3,
+    "neither": 102,
+    "agreement": 0.5294117647058824,
+    "mean_err": 0.02870582730977586,
+    "median_err": 0.024067991928266887
+   }
+  },
+  "hands": {
+   "frames": 272,
+   "both": 186,
+   "agreement": 1,
+   "median_err_hand_widths": 0.003913491287602106,
+   "p90_err_hand_widths": 0.011192469274623845
+  },
+  "words": {
+   "python_landmarks": [
+    "thank you",
+    "please"
+   ],
+   "browser_landmarks": [
+    "thank you",
+    "bad",
+    "please"
+   ],
+   "python_reference_trace": [
+    "thank you",
+    "please"
+   ],
+   "windows": [
+    {
+     "t": 0,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 0.5,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 1.0316666666666667,
+     "python": [
+      "not_sure",
+      null,
+      0.146,
+      "napkin"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.39,
+      "thank you"
+     ]
+    },
+    {
+     "t": 1.5316666666666667,
+     "python": [
+      "sign",
+      "thank you",
+      0.41,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.332,
+      "bad"
+     ]
+    },
+    {
+     "t": 2.0316666666666667,
+     "python": [
+      "sign",
+      "thank you",
+      0.597,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "bad",
+      0.469,
+      "bad"
+     ]
+    },
+    {
+     "t": 2.5633333333333335,
+     "python": [
+      "sign",
+      "thank you",
+      0.72,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "bad",
+      0.702,
+      "bad"
+     ]
+    },
+    {
+     "t": 3.0633333333333335,
+     "python": [
+      "sign",
+      "thank you",
+      0.628,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "bad",
+      0.615,
+      "thank you"
+     ]
+    },
+    {
+     "t": 3.5633333333333335,
+     "python": [
+      "sign",
+      "thank you",
+      0.319,
+      "giraffe"
+     ],
+     "browser": [
+      "sign",
+      "bad",
+      0.374,
+      "giraffe"
+     ]
+    },
+    {
+     "t": 4.0633333333333335,
+     "python": [
+      "not_sure",
+      null,
+      0.252,
+      "giraffe"
+     ],
+     "browser": [
+      "not_sure",
+      null,
+      0.233,
+      "giraffe"
+     ]
+    },
+    {
+     "t": 4.595000000000001,
+     "python": [
+      "not_sure",
+      null,
+      0.235,
+      "there"
+     ],
+     "browser": [
+      "not_sure",
+      null,
+      0.253,
+      "there"
+     ]
+    },
+    {
+     "t": 5.095000000000001,
+     "python": [
+      "not_sure",
+      null,
+      0.103,
+      "please"
+     ],
+     "browser": [
+      "not_sure",
+      null,
+      0.167,
+      "please"
+     ]
+    },
+    {
+     "t": 5.595000000000001,
+     "python": [
+      "not_sure",
+      null,
+      0.282,
+      "please"
+     ],
+     "browser": [
+      "sign",
+      "please",
+      0.366,
+      "please"
+     ]
+    },
+    {
+     "t": 6.126666666666667,
+     "python": [
+      "sign",
+      "please",
+      0.492,
+      "please"
+     ],
+     "browser": [
+      "sign",
+      "please",
+      0.658,
+      "please"
+     ]
+    },
+    {
+     "t": 6.626666666666667,
+     "python": [
+      "sign",
+      "please",
+      0.654,
+      "please"
+     ],
+     "browser": [
+      "sign",
+      "please",
+      0.818,
+      "please"
+     ]
+    },
+    {
+     "t": 7.126666666666667,
+     "python": [
+      "sign",
+      "please",
+      0.682,
+      "please"
+     ],
+     "browser": [
+      "sign",
+      "please",
+      0.869,
+      "please"
+     ]
+    },
+    {
+     "t": 7.658333333333334,
+     "python": [
+      "sign",
+      "please",
+      0.518,
+      "please"
+     ],
+     "browser": [
+      "sign",
+      "please",
+      0.608,
+      "please"
+     ]
+    },
+    {
+     "t": 8.191666666666666,
+     "python": [
+      "sign",
+      "please",
+      0.312,
+      "can"
+     ],
+     "browser": [
+      "sign",
+      "please",
+      0.303,
+      "can"
+     ]
+    },
+    {
+     "t": 8.691666666666666,
+     "python": [
+      "sign",
+      "can",
+      0.493,
+      "can"
+     ],
+     "browser": [
+      "sign",
+      "can",
+      0.469,
+      "can"
+     ]
+    }
+   ]
+  },
+  "letters": {
+   "python_landmarks": [
+    "F"
+   ],
+   "browser_landmarks": [
+    "F"
+   ]
+  }
+ },
+ "movie_201pm": {
+  "frames": 116,
+  "browser_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "browser_delegate": "CPU",
+  "holistic": {
+   "left_hand": {
+    "both": 8,
+    "only_python": 4,
+    "only_browser": 6,
+    "neither": 98,
+    "agreement": 0.9137931034482759,
+    "mean_err": 0.0751699817108635,
+    "median_err": 0.06970541903310774
+   },
+   "right_hand": {
+    "both": 37,
+    "only_python": 5,
+    "only_browser": 6,
+    "neither": 68,
+    "agreement": 0.9051724137931034,
+    "mean_err": 0.026771163970458412,
+    "median_err": 0.01883421797743936
+   },
+   "pose_upper": {
+    "both": 116,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 1,
+    "mean_err": 0.04675306658263397,
+    "median_err": 0.04010545766771051
+   },
+   "lips": {
+    "both": 116,
+    "only_python": 0,
+    "only_browser": 0,
+    "neither": 0,
+    "agreement": 1,
+    "mean_err": 0.0039913066584748155,
+    "median_err": 0.003883789319471971
+   }
+  },
+  "holistic_if_hands_swapped": {
+   "left_hand": {
+    "both": 10,
+    "only_python": 2,
+    "only_browser": 33,
+    "neither": 71,
+    "agreement": 0.6982758620689655,
+    "mean_err": 0.11461668846549175,
+    "median_err": 0.09197552223176961
+   },
+   "right_hand": {
+    "both": 12,
+    "only_python": 30,
+    "only_browser": 2,
+    "neither": 72,
+    "agreement": 0.7241379310344828,
+    "mean_err": 0.08729318010604796,
+    "median_err": 0.09409045225779428
+   }
+  },
+  "hands": {
+   "frames": 116,
+   "both": 47,
+   "agreement": 0.9482758620689655,
+   "median_err_hand_widths": 0.006509540171463464,
+   "p90_err_hand_widths": 0.15172040306482962
+  },
+  "words": {
+   "python_landmarks": [
+    "thank you"
+   ],
+   "browser_landmarks": [
+    "bad",
+    "thank you"
+   ],
+   "python_reference_trace": [
+    "thank you"
+   ],
+   "windows": [
+    {
+     "t": 0,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 0.5,
+     "python": [
+      "idle",
+      null,
+      0,
+      null
+     ],
+     "browser": [
+      "idle",
+      null,
+      0,
+      null
+     ]
+    },
+    {
+     "t": 1.0316666666666667,
+     "python": [
+      "sign",
+      "thank you",
+      0.326,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "bad",
+      0.908,
+      "bad"
+     ]
+    },
+    {
+     "t": 1.5316666666666667,
+     "python": [
+      "sign",
+      "thank you",
+      0.411,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "bad",
+      0.903,
+      "bad"
+     ]
+    },
+    {
+     "t": 2.0316666666666667,
+     "python": [
+      "sign",
+      "thank you",
+      0.557,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "bad",
+      0.641,
+      "thank you"
+     ]
+    },
+    {
+     "t": 2.5633333333333335,
+     "python": [
+      "sign",
+      "thank you",
+      0.756,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.482,
+      "thank you"
+     ]
+    },
+    {
+     "t": 3.0633333333333335,
+     "python": [
+      "sign",
+      "thank you",
+      0.841,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.693,
+      "thank you"
+     ]
+    },
+    {
+     "t": 3.5633333333333335,
+     "python": [
+      "sign",
+      "thank you",
+      0.784,
+      "thank you"
+     ],
+     "browser": [
+      "sign",
+      "thank you",
+      0.68,
+      "thank you"
+     ]
+    }
+   ]
+  },
+  "letters": {
+   "python_landmarks": [
+    "F"
+   ],
+   "browser_landmarks": []
+  }
+ }
+}

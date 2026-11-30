@@ -148,7 +148,7 @@ def test_manual_capture_classifies_the_shared_buffer(models) -> None:
     s = make(models, Mode.AUTO, hands=ScriptedHands(None),
              live=LiveConfig(frame_queue_size=len(stream) + 5, interval_s=10.0))
     try:
-        t0 = 1000.0
+        t0 = time.perf_counter()  # same clock as the session (done_at uses it)
         assert s.start_capture(t0) and not s.start_capture(t0)  # one capture at a time
         for i, f in enumerate(stream):
             s.submit_frame(f, t0 + i / 30)
